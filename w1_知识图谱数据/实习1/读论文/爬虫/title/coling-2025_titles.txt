@@ -1,0 +1,29 @@
+PreAct: Prediction Enhances Agent’s Planning Ability
+MAC-SQL: A Multi-Agent Collaborative Framework for Text-to-SQL
+Collaborative Document Simplification Using Multi-Agent Systems
+ALYMPICS: LLM Agents Meet Game Theory
+Towards Adaptive Mechanism Activation in Language Agent
+Benchmark Self-Evolving: A Multi-Agent Framework for Dynamic LLM Evaluation
+ChatCite: LLM Agent with Human Workflow Guidance for Comparative Literature Summary
+Idea23D: Collaborative LMM Agents Enable 3D Model Generation from Interleaved Multimodal Inputs
+SweetieChat: A Strategy-Enhanced Role-playing Framework for Diverse Scenarios Handling Emotional Support Agent
+Debate-to-Write: A Persona-Driven Multi-Agent Framework for Diverse Argument Generation
+PADO: Personality-induced multi-Agents for Detecting OCEAN in human-generated texts
+MMD-ERE: Multi-Agent Multi-Sided Debate for Event Relation Extraction
+Explain-Analyze-Generate: A Sequential Multi-Agent Collaboration Method for Complex Reasoning
+An Efficient Dialogue Policy Agent with Model-Based Causal Reinforcement Learning
+DORA: Dynamic Optimization Prompt for Continuous Reflection of LLM-based Agent
+RealSafe: Quantifying Safety Risks of Language Agents in Real-World
+A Review of Prominent Paradigms for LLM-Based Agents: Tool Use, Planning (Including RAG), and Feedback Learning
+Planning with Multi-Constraints via Collaborative Language Agents
+AI Hospital: Benchmarking Large Language Models in a Multi-agent Medical Interaction Simulator
+An LLM-based Framework for Biomedical Terminology Normalization in Social Media via Multi-Agent Collaboration
+RAIDEN Benchmark: Evaluating Role-playing Conversational Agents with Measurement-Driven Custom Dialogues
+AI-Press: A Multi-Agent News Generating and Feedback Simulation System Powered by Large Language Models
+AutoProteinEngine: A Large Language Model Driven Agent Framework for Multimodal AutoML in Protein Engineering
+AMAN: Agent for Mentoring and Assisting Newbies in MMORPG
+LAW: Legal Agentic Workflows for Custody and Fund Services Contracts
+FinNLP-FNP-LLMFinLegal @ COLING 2025 Shared Task: Agent-Based Single Cryptocurrency Trading Challenge
+Enhancing Participatory Development Research in South Asia through LLM Agents System: An Empirically-Grounded Methodological Initiative and Agenda from Field Evidence in Sri Lankan
+Bridging Literacy Gaps in African Informal Business Management with Low-Resource Conversational Agents
+CaLQuest.PT: Towards the Collection and Evaluation of Natural Causal Ladder Questions in Portuguese for AI Agents

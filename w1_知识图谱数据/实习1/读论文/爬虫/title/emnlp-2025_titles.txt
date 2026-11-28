@@ -1,0 +1,290 @@
+Preemptive Detection and Correction of Misaligned Actions in LLM Agents
+IPIGuard: A Novel Tool Dependency Graph-Based Defense Against Indirect Prompt Injection in LLM Agents
+DatawiseAgent: A Notebook-Centric LLM Agent Framework for Adaptive and Robust Data Science Automation
+SwarmAgentic: Towards Fully Automated Agentic System Generation via Swarm Intelligence
+WebInject: Prompt Injection Attack to Web Agents
+Effective Red-Teaming of Policy-Adherent Agents
+REARANK: Reasoning Re-ranking Agent via Reinforcement Learning
+SAND: Boosting LLM Agents with Self-Taught Action Deliberation
+Anchoring-Guidance Fine-Tuning (AnGFT): Elevating Professional Response Quality in Role-Playing Conversational Agents
+ReAgent: Reversible Multi-Agent Reasoning for Knowledge-Enhanced Multi-Hop QA
+BacktrackAgent: Enhancing GUI Agent with Error Detection and Backtracking Mechanism
+BannerAgency: Advertising Banner Design with Multimodal LLM Agents
+COLA: Collaborative Multi-Agent Framework with Dynamic Task Scheduling for GUI Automation
+MultiAgentESC: A LLM-based Multi-Agent Collaboration Framework for Emotional Support Conversation
+Collab-Overcooked: Benchmarking and Evaluating Large Language Models as Collaborative Agents
+KG-RAG: Enhancing GUI Agent Decision-Making via Knowledge Graph-Driven Retrieval-Augmented Generation
+Search-o1: Agentic Search-Enhanced Large Reasoning Models
+A Multi-Agent Framework with Automated Decision Rule Optimization for Cross-Domain Misinformation Detection
+MAKAR: a Multi-Agent framework based Knowledge-Augmented Reasoning for Grounded Multimodal Named Entity Recognition
+LMR-BENCH: Evaluating LLM Agent’s Ability on Reproducing Language Modeling Research
+MOSAIC: Modeling Social AI for Content Dissemination and Regulation in Multi-Agent Simulations
+WebAgent-R1: Training Web Agents via End-to-End Multi-Turn Reinforcement Learning
+PAKTON: A Multi-Agent Framework for Question Answering in Long Legal Agreements
+Robust Native Language Identification through Agentic Decomposition
+WebEvolver: Enhancing Web Agent Self-Improvement with Co-evolving World Model
+ViDoRAG: Visual Document Retrieval-Augmented Generation via Dynamic Iterative Reasoning Agents
+Can LLMs Help You at Work? A Sandbox for Evaluating LLM Agents in Enterprise Environments
+CARD: Cross-modal Agent Framework for Generative and Editable Residential Design
+Disambiguation in Conversational Question Answering in the Era of LLMs and Agents: A Survey
+AgentPro: Enhancing LLM Agents with Automated Process Supervision
+Augmenting Multi-Agent Communication with State Delta Trajectory
+AnyMAC: Cascading Flexible Multi-Agent Collaboration via Next-Agent Prediction
+EmoAgent: Assessing and Safeguarding Human-AI Interaction for Mental Health Safety
+LIDDIA: Language-based Intelligent Drug Discovery Agent
+Agentic-R1: Distilled Dual-Strategy Reasoning
+Can an Individual Manipulate the Collective Decisions of Multi-Agents?
+Understanding the Information Propagation Effects of Communication Topologies in LLM-based Multi-Agent Systems
+TP-RAG: Benchmarking Retrieval-Augmented Large Language Model Agents for Spatiotemporal-Aware Travel Planning
+CityEQA: A Hierarchical LLM Agent on Embodied Question Answering Benchmark in City Space
+PanicToCalm: A Proactive Counseling Agent for Panic Attacks
+AI Chatbots as Professional Service Agents: Developing a Professional Identity
+Advancing Oversight Reasoning across Languages for Audit Sycophantic Behaviour via X-Agent
+Coarse-to-Fine Grounded Memory for LLM Agent Planning
+EvolveSearch: An Iterative Self-Evolving Search Agent
+Answering Narrative-Driven Recommendation Queries via a Retrieve–Rank Paradigm and the OCG-Agent
+Beyond Task-Oriented and Chitchat Dialogues: Proactive and Transition-Aware Conversational Agents
+Investigating Pedagogical Teacher and Student LLM Agents: Genetic Adaptation Meets Retrieval-Augmented Generation Across Learning Styles
+DiplomacyAgent: Do LLMs Balance Interests and Ethical Principles in International Events?
+ToolSafety: A Comprehensive Dataset for Enhancing Safety in LLM-Based Agent Tool Invocations
+PPTAgent: Generating and Evaluating Presentations Beyond Text-to-Slides
+The Hidden Strength of Disagreement: Unraveling the Consensus-Diversity Tradeoff in Adaptive Multi-Agent Systems
+Journalism-Guided Agentic In-context Learning for News Stance Detection
+ReSo: A Reward-driven Self-organizing LLM-based Multi-Agent System for Reasoning Tasks
+ESC-Judge: A Framework for Comparing Emotional Support Conversational Agents
+ASTRA: A Negotiation Agent with Adaptive and Strategic Reasoning via Tool-integrated Action for Dynamic Offer Optimization
+Evaluating Behavioral Alignment in Conflict Dialogue: A Multi-Dimensional Comparison of LLM Agents and Humans
+SAMULE: Self-Learning Agents Enhanced by Multi-level Reflection
+PychoAgent: Psychology-driven LLM Agents for Explainable Panic Prediction on Social Media during Sudden Disaster Events
+Igniting Creative Writing in Small Language Models: LLM-as-a-Judge versus Multi-Agent Refined Rewards
+Generator-Assistant Stepwise Rollback Framework for Large Language Model Agent
+DocAgent: An Agentic Framework for Multi-Modal Long-Context Document Understanding
+Retrieval-augmented GUI Agents with Generative Guidelines
+UI-Hawk: Unleashing the Screen Stream Understanding for Mobile GUI Agents
+UniDebugger: Hierarchical Multi-Agent Framework for Unified Software Debugging
+Procedural Environment Generation for Tool-Use Agents
+OMS: On-the-fly, Multi-Objective, Self-Reflective Ad Keyword Generation via LLM Agent
+Med-VRAgent: A Framework for Medical Visual Reasoning-Enhanced Agents
+Beyond Static Testbeds: An Interaction-Centric Agent Simulation Platform for Dynamic Recommender Systems
+CAIR: Counterfactual-based Agent Influence Ranker for Agentic AI Workflows
+MA-GTS: A Multi-Agent Framework for Solving Complex Graph Problems in Real-World Applications
+Search Wisely: Mitigating Sub-optimal Agentic Searches By Reducing Uncertainty
+PlanGEN: A Multi-Agent Framework for Generating Planning and Reasoning Trajectories for Complex Problem Solving
+Tool Preferences in Agentic LLMs are Unreliable
+AMACE: Automatic Multi-Agent Chart Evolution for Iteratively Tailored Chart Generation
+s3: You Don’t Need That Much Data to Train a Search Agent via RL
+Learning to Ask: When LLM Agents Meet Unclear Instruction
+VistaWise: Building Cost-Effective Agent with Cross-Modal Knowledge Graph for Minecraft
+Orchestrating Audio: Multi-Agent Framework for Long-Video Audio Synthesis
+MADAWSD: Multi-Agent Debate Framework for Adversarial Word Sense Disambiguation
+Follow the Flow: Fine-grained Flowchart Attribution with Neurosymbolic Agents
+SPARK: Simulating the Co-evolution of Stance and Topic Dynamics in Online Discourse with LLM-based Agents
+ZERA: Zero-init Instruction Evolving Refinement Agent – From Zero Instructions to Structured Prompts via Principle-based Optimization
+FlashAdventure: A Benchmark for GUI Agents Solving Full Story Arcs in Diverse Adventure Games
+Agent-as-Judge for Factual Summarization of Long Narratives
+Video2Roleplay: A Multimodal Dataset and Framework for Video-Guided Role-playing Agents
+MERMAID: Multi-perspective Self-reflective Agents with Generative Augmentation for Emotion Recognition
+Memory OS of AI Agent
+The Stepwise Deception: Simulating the Evolution from True News to Fake News with LLM Agents
+GraphAgent: Agentic Graph Language Assistant
+DDO: Dual-Decision Optimization for LLM-Based Medical Consultation via Multi-Agent Collaboration
+FedMABench: Benchmarking Mobile GUI Agents on Decentralized Heterogeneous User Data
+ReasonMed: A 370K Multi-Agent Generated Dataset for Advancing Medical Reasoning
+3MDBench: Medical Multimodal Multi-agent Dialogue Benchmark
+TrojanStego: Your Language Model Can Secretly Be A Steganographic Privacy Leaking Agent
+TALON: A Multi-Agent Framework for Long-Table Exploration and Question Answering
+Creativity in LLM-based Multi-Agent Systems: A Survey
+Agent-to-Agent Theory of Mind: Testing Interlocutor Awareness among Large Language Models
+Can LLM Agents Maintain a Persona in Discourse?
+GRAID: Synthetic Data Generation with Geometric Constraints and Multi-Agentic Reflection for Harmful Content Detection
+LaMDAgent: An Autonomous Framework for Post-Training Pipeline Optimization via LLM Agents
+Reflective Agreement: Combining Self-Mixture of Agents with a Sequence Tagger for Robust Event Extraction
+Implicit Behavioral Alignment of Language Agents in High-Stakes Crowd Simulations
+AutoCT: Automating Interpretable Clinical Trial Prediction with LLM Agents
+MAgICoRe: Multi-Agent, Iterative, Coarse-to-Fine Refinement for Reasoning
+MemInsight: Autonomous Memory Augmentation for LLM Agents
+ReflAct: World-Grounded Decision Making in LLM Agents via Goal-State Reflection
+Breaking Agents: Compromising Autonomous LLM Agents Through Malfunction Amplification
+CourtReasoner: Can LLM Agents Reason Like Judges?
+AgentMaster: A Multi-Agent Conversational Framework Using A2A and MCP Protocols for Multimodal Information Retrieval and Analysis
+AIPOM: Agent-aware Interactive Planning for Multi-Agent Systems
+AgentCPM-GUI: Building Mobile-Use Agents with Reinforcement Fine-Tuning
+Marcel: A Lightweight and Open-Source Conversational Agent for University Student Support
+AgentDiagnose: An Open Toolkit for Diagnosing LLM Agent Trajectories
+ViDove: A Translation Agent System with Multimodal Context and Memory-Augmented Reasoning
+MCPEval: Automatic MCP-based Deep Evaluation for AI Agent Models
+MALLM: Multi-Agent Large Language Models Framework
+SWE-MERA: A Dynamic Benchmark for Agenticly Evaluating Large Language Models on Software Engineering Tasks
+Quest2DataAgent: Automating End-to-End Scientific Data Collection
+TinyScientist: An Interactive, Extensible, and Controllable Framework for Building Research Agents
+MASA: LLM-Driven Multi-Agent Systems for Autoformalization
+EvoAgentX: An Automated Framework for Evolving Agentic Workflows
+LLM×MapReduce-V3: Enabling Interactive In-Depth Survey Generation through a MCP-Driven Hierarchically Modular Agent System
+The Dangers of Indirect Prompt Injection Attacks on LLM-based Autonomous Web Navigation Agents: A Demonstration
+PresentAgent: Multimodal Agent for Presentation Video Generation
+PromptSculptor: Multi-Agent Based Text-to-Image Prompt Optimization
+ResearStudio: A Human-intervenable Framework for Building Controllable Deep Research Agents
+CrowdAgent: Multi-Agent Managed Multi-Source Annotation System
+SlackAgents: Scalable Collaboration of AI Agents in Workspaces
+Generative Reviewer Agents: Scalable Simulacra of Peer Review
+CitySim: Modeling Urban Behaviors and City Dynamics with Large-Scale LLM-Driven Agent Simulation
+Evaluating Conversational Agents with Persona-driven User Simulations based on Large Language Models: A Sales Bot Case Study
+Mirror in the Model: Ad Banner Image Generation via Reflective Multi-LLM and Multi-modal Agents
+ECom-Bench: Can LLM Agent Resolve Real-World E-commerce Customer Support Issues?
+ReAct Meets Industrial IoT: Language Agents for Data Access
+ProductAgent: Benchmarking Conversational Product Search Agent with Asking Clarification Questions
+MADS: Multi-Agent Dialogue Simulation for Diverse Persuasion Data Generation
+Towards Enforcing Company Policy Adherence in Agentic Workflows
+A Multi-Agent Framework for Quantitative Finance : An Application to Portfolio Management Analytics
+DASR: Distributed Adaptive Scene Recognition - A Multi-Agent Cloud-Edge Framework for Language-Guided Scene Detection
+Agent vs. Agent: Automated Data Generation and Red-Teaming for Custom Agentic Workflows
+Mapping Smarter, Not Harder: A Test-Time Reinforcement Learning Agent That Improve Without Labels or Model Updates
+Learning from LLM Agents: In-Context Generative Models for Text Casing in E-Commerce Ads
+TelAgentBench: A Multi-faceted Benchmark for Evaluating LLM-based Agents in Telecommunications
+AutoQual: An LLM Agent for Automated Discovery of Interpretable Features for Review Quality Assessment
+DecEx-RAG: Boosting Agentic Retrieval-Augmented Generation with Decision and Execution Optimization via Process Supervision
+GEMMAS: Graph-based Evaluation Metrics for Multi Agent Systems
+Building Data-Driven Occupation Taxonomies: A Bottom-Up Multi-Stage Approach via Semantic Clustering and Multi-Agent Collaboration
+AutoPenBench: A Vulnerability Testing Benchmark for Generative Agents
+Enabling Self-Improving Agents to Learn at Test Time With Human-In-The-Loop Guidance
+Encouraging Good Processes Without the Need for Good Answers: Reinforcement Learning for LLM Agent Planning
+Taxonomy of Comprehensive Safety for Clinical Agents
+Dr. Copilot: A Multi-Agent Prompt Optimized Assistant for Improving Patient-Doctor Communication in Romanian
+Data-Efficient Automatic Prompt Optimization for Memory-Enhanced Conversational Agents
+AI Knowledge Assist: An Automated Approach for the Creation of Knowledge Bases for Conversational AI Agents
+Agent-in-the-Loop: A Data Flywheel for Continuous Improvement in LLM-based Customer Support
+Incremental Summarization for Customer Support via Progressive Note-Taking and Agent Feedback
+LLM Agents Implement an NLG System from Scratch: Building Interpretable Rule-Based RDF-to-Text Generators
+AMAS: Adaptively Determining Communication Topology for LLM-based Multi-agent System
+AttributeForge: An Agentic LLM Framework for Automated Product Schema Modeling
+Enhancing Persuasive Dialogue Agents by Synthesizing Cross‐Disciplinary Communication Strategies
+GRAFT: A Graph-based Flow-aware Agentic Framework for Document-level Machine Translation
+Recon, Answer, Verify: Agents in Search of Truth
+Building Resource-Constrained Language Agents: A Korean Case Study on Chemical Toxicity Information
+Spoken Conversational Agents with Large Language Models
+ReAL: How Can LLMs Simulate the Real Teacher? Retrieval-enhanced Agent for Adaptive Learning
+GenPilot: A Multi-Agent System for Test-Time Prompt Optimization in Image Generation
+Training Language Models to Critique With Multi-agent Feedback
+ModelingAgent: Bridging LLMs and Mathematical Modeling for Real-World Challenges
+LLM-based Conversational Recommendation Agents with Collaborative Verbalized Experience
+ManuSearch: Democratizing Deep Search in Large Language Models with a Transparent and Open Multi-Agent Framework
+UIOrchestra: Generating High-Fidelity Code from UI Designs with a Multi-agent System
+DemonAgent: Dynamically Encrypted Multi-Backdoor Implantation Attack on LLM-based Agent
+Conversational Education at Scale: A Multi-LLM Agent Workflow for Procedural Learning and Pedagogic Quality Assessment
+PreGenie: An Agentic Framework for High-quality Visual Presentation Generation
+MPO: Boosting LLM Agents with Meta Plan Optimization
+David vs. Goliath: Cost-Efficient Financial QA via Cascaded Multi-Agent Reasoning
+Tree of Agents: Improving Long-Context Capabilities of Large Language Models through Multi-Perspective Reasoning
+Beyond Inherent Cognition Biases in LLM-Based Event Forecasting: A Multi-Cognition Agentic Framework
+CoRanking: Collaborative Ranking with Small and Large Ranking Agents
+Towards Personalized Conversational Sales Agents: Contextual User Profiling for Strategic Action
+WebCoT: Enhancing Web Agent Reasoning by Reconstructing Chain-of-Thought in Reflection, Branching, and Rollback
+EcoLANG: Efficient and Effective Agent Communication Language Induction for Social Simulation
+Rethinking Personality Assessment from Human-Agent Dialogues: Fewer Rounds May Be Better Than More
+TailorRPA: A Retrieval-Based Framework for Eliciting Personalized and Coherent Role-Playing Agents in General Domain
+Agent Trading Arena: A Study on Numerical Understanding in LLM-Based Agents
+ResearchArena: Benchmarking Large Language Models’ Ability to Collect and Organize Information as Research Agents
+DeAR: Dual-Stage Document Reranking with Reasoning Agents via LLM Distillation
+Evolution in Simulation: AI-Agent School with Dual Memory for High-Fidelity Educational Dynamics
+Agent Laboratory: Using LLM Agents as Research Assistants
+CharacterCraft: Bridging the Literature-Reality Dialogue Gap for Practical Role-Playing Agents
+When Allies Turn Foes: Exploring Group Characteristics of LLM-Based Multi-Agent Collaborative Systems Under Adversarial Attacks
+OSC: Cognitive Orchestration through Dynamic Knowledge Alignment in Multi-Agent LLM Collaboration
+Enhancing Multi-Agent Debate System Performance via Confidence Expression
+HEAL: Hybrid Enhancement with LLM-based Agents for Text-attributed Hypergraph Self-supervised Representation Learning
+MADD: Multi-Agent Drug Discovery Orchestra
+PersonaGym: Evaluating Persona Agents and LLMs
+Hidden Ghost Hand: Unveiling Backdoor Vulnerabilities in MLLM-Powered Mobile GUI Agents
+LRPLAN: A Multi-Agent Collaboration of Large Language and Reasoning Models for Planning with Implicit & Explicit Constraints
+CtrlNews: LLM-based Multi-Agent Controllable News Writing via Knowledge Gravitational Field
+Chain of Ideas: Revolutionizing Research Via Novel Idea Development with LLM Agents
+INREACT: An Inspire-Then-Reinforce Training Framework For Multimodal GUI Agent
+MIND: Towards Immersive Psychological Healing with Multi-Agent Inner Dialogue
+BehaviorSFT: Behavioral Token Conditioning for Health Agents Across the Proactivity Spectrum
+AgentThink: A Unified Framework for Tool-Augmented Chain-of-Thought Reasoning in Vision-Language Models for Autonomous Driving
+NeLLCom-Lex: A Neural-agent Framework to Study the Interplay between Lexical Systems and Language Use
+INDOORWORLD : Integrating Physical Task Solving and Social Simulation in A Heterogeneous Multi-Agent Environment
+HiMATE: A Hierarchical Multi-Agent Framework for Machine Translation Evaluation
+Auto-SLURP: A Benchmark Dataset for Evaluating Multi-Agent Frameworks in Smart Personal Assistant
+Time to Talk: LLM Agents for Asynchronous Group Communication in Mafia Games
+MT-Mol: Multi Agent System with Tool-based Reasoning for Molecular Optimization
+A Survey on LLM-powered Agents for Recommender Systems
+AgentInit: Initializing LLM-based Multi-Agent Systems via Diversity and Expertise Orchestration for Effective and Efficient Collaboration
+Language-Informed Synthesis of Rational Agent Models for Grounded Theory-of-Mind Reasoning On-the-fly
+Rethinking LLM Uncertainty: A Multi-Agent Approach to Estimating Black-Box Model Uncertainty
+Agentic Medical Knowledge Graphs Enhance Medical Question Answering: Bridging the Gap Between LLMs and Evolving Medical Knowledge
+Multi-Agent Autonomous Driving Systems with Large Language Models: A Survey of Recent Advances, Resources, and Future Directions
+AutoSpec: An Agentic Framework for Automatically Drafting Patent Specification
+MARIO-0.5B: A Multi-Agent Lightweight Model for Real-Time Open Information Extraction in Low-Resource Settings
+MMA: Cross-Domain Knowledge Integration via Mixture of Multi-Domain Agents
+OAgents: An Empirical Study of Building Effective Agents
+LLM Agents for Education: Advances and Applications
+DeMAC: Enhancing Multi-Agent Coordination with Dynamic DAG and Manager-Player Feedback
+CausalMACE: Causality Empowered Multi-Agents in Minecraft Cooperative Tasks
+Guess What I am Thinking: A Benchmark for Inner Thought Reasoning of Role-Playing Language Agents
+FLAIRR-TS - Forecasting LLM-Agents with Iterative Refinement and Retrieval for Time Series
+DrAgent: Empowering Large Language Models as Medical Agents for Multi-hop Medical Reasoning
+KELE: A Multi-Agent Framework for Structured Socratic Teaching with Large Language Models
+VerifiAgent: a Unified Verification Agent in Language Model Reasoning
+DAVIS: Planning Agent with Knowledge Graph-Powered Inner Monologue
+Butterfly Effects in Toolchains: A Comprehensive Analysis of Failed Parameter Filling in LLM Tool-Agent Systems
+MASTER: Multi-Agent Security Through Exploration of Roles and Topological Structures - A Comprehensive Framework
+Privacy in Action: Towards Realistic Privacy Mitigation and Evaluation for LLM-Powered Agents
+Judging with Many Minds: Do More Perspectives Mean Less Prejudice? On Bias Amplification and Resistance in Multi-Agent Based LLM-as-Judge
+QuantAgents: Towards Multi-agent Financial System via Simulated Trading
+Large Language Model Agents in Finance: A Survey Bridging Research, Practice, and Real-World Deployment
+Learning API Functionality from In-Context Demonstrations for Tool-based Agents
+Divide, Optimize, Merge: Scalable Fine-Grained Generative Optimization for LLM Agents
+ALRPHFS: Adversarially Learned Risk Patterns with Hierarchical Fast & Slow Reasoning for Robust Agent Defense
+LLM Agents at the Roundtable: A Multi-Perspective and Dialectical Reasoning Framework for Essay Scoring
+MASSIVE-Agents: A Benchmark for Multilingual Function-Calling in 52 Languages
+Crafting Customisable Characters with LLMs: A Persona-Driven Role-Playing Agent Framework
+Inefficiencies of Meta Agents for Agent Design
+Beyond Self-Reports: Multi-Observer Agents for Personality Assessment in Large Language Models
+HEAL: An Empirical Study on Hallucinations in Embodied Agents Driven by Large Language Models
+PRINCIPLES: Synthetic Strategy Memory for Proactive Dialogue Agents
+A Decoupled Multi-Agent Framework for Complex Text Style Transfer
+Bridging the Capability Gap: Joint Alignment Tuning for Harmonizing LLM-based Multi-Agent Systems
+Code Like Humans: A Multi-Agent Solution for Medical Coding
+Aligning Dialogue Agents with Global Feedback via Large Language Model Multimodal Reward Decomposition
+UrduFactCheck: An Agentic Fact-Checking Framework for Urdu with Evidence Boosting and Benchmarking
+AGENTVIGIL: Automatic Black-Box Red-teaming for Indirect Prompt Injection against LLM Agents
+Spiral of Silence in Large Language Model Agents
+DebUnc: Improving Large Language Model Agent Communication With Uncertainty Metrics
+Understanding GUI Agent Localization Biases through Logit Sharpness
+No Black Boxes: Interpretable and Interactable Predictive Healthcare with Knowledge-Enhanced Agentic Causal Discovery
+Third-Person Appraisal Agent: Simulating Human Emotional Reasoning in Text with Large Language Models
+Runaway is Ashamed, But Helpful: On the Early-Exit Behavior of Large Language Model-based Agents in Embodied Environments
+AgentDrug: Utilizing Large Language Models in an Agentic Workflow for Zero-Shot Molecular Optimization
+StructuThink: Reasoning with Task Transition Knowledge for Autonomous LLM-Based Agents
+AMANDA: Agentic Medical Knowledge Augmentation for Data-Efficient Medical Visual Question Answering
+Does It Run and Is That Enough? Revisiting Text-to-Chart Generation with a Multi-Agent Approach
+On the Fine-Grained Planning Abilities of VLM Web Agents
+STA-CoT: Structured Target-Centric Agentic Chain-of-Thought for Consistent Multi-Image Geological Reasoning
+Exploring and Controlling Diversity in LLM-Agent Conversation
+Agentic-ToM: Cognition-Inspired Agentic Processing For Enhancing Theory of Mind Reasoning
+Fahmni at AraHealthQA Track 1: Multi-Agent Retrieval-Augmented Generation and Multi-Label Classification for Arabic Mental Health Q&A
+PuxAI at QIAS 2025: Multi-Agent Retrieval-Augmented Generation for Islamic Inheritance and Knowledge Reasoning
+Emergent Convergence in Multi-Agent LLM Annotation
+Enhancing Financial RAG with Agentic AI and Multi-HyDE: A Novel Approach to Knowledge Retrieval and Hallucination Reduction
+Beyond Summaries: Multi-Agent Generation of Investment Reports with Text, Tables, and Charts
+From Earnings Calls to Investment Reports: Evaluating Role-based Multi-Agent LLM Systems
+FinDebate: Multi-Agent Collaborative Intelligence for Financial Analysis
+Structured Adversarial Synthesis: A Multi-Agent Framework for Generating Persuasive Financial Analysis from Earnings Call Transcripts
+Jetsons at the FinNLP-2025 - Earnings2Insights: Persuasive Investment Report Generation Using Single And Multi-Agent Frameworks
+Agentic LLMs for Analyst-Style Financial Insights: An LLM Pipeline for Persuasive Financial Analysis
+Multi-Agent Collaboration for Investment Guidance: Earnings2Insights Report Generation
+MobileA3gent: Training Mobile GUI Agents Using Decentralized Self-Sourced Data from Diverse Users
+Scalability of LLM-Based Multi-Agent Systems for Scientific Code Generation: A Preliminary Study
+Multi2: Multi-Agent Test-Time Scalable Framework for Multi-Document Processing
+The Automated but Risky Game: Modeling Agent-to-Agent Negotiations and Transactions in Consumer Markets
+LegalSim: Multi-Agent Simulation of Legal Systems for Discovering Procedural Exploits
+CINEMETRIC: A Framework for Multi-Perspective Evaluation of Conversational Agents using Human-AI Collaboration
+A Multi-Agent Framework with Diagnostic Feedback for Iterative Plain Language Summary Generation from Cochrane Medical Abstracts
+Uniandes at TSAR 2025 Shared Task Multi-Agent CEFR Text Simplification with Automated Quality Assessment and Iterative Refinement
+ECCC: Edge Code Cloak Coder for Privacy Code Agent
+Hybrid Fact-Checking that Integrates Knowledge Graphs, Large Language Models, and Search-Based Retrieval Agents Improves Interpretable Claim Verification
+A Preliminary Study of AI Agent Model in Machine Translation
+IRB-MT at WMT25 Translation Task: A Simple Agentic System Using an Off-the-Shelf LLM
+Multi-agentMT: Deploying AI Agent in the WMT25 Shared Task
+IRB-MT at WMT25 Terminology Translation Task: Metric-guided Multi-agent Approach

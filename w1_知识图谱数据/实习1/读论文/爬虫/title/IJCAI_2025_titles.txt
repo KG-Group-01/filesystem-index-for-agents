@@ -1,0 +1,11 @@
+Constructive Conflict-Driven Multi-Agent Reinforcement Learning for Strategic Diversity
+From General Relation Patterns to Task-Specific Decision-Making in Continual Multi-Agent Coordination
+Agent Ideate: A Framework for Product Idea Generation from Patents Using Agentic AI
+MIRROR: Multi-agent Intra- and Inter-Reflection for Optimized Reasoning in Tool Learning
+Synthesis of Communication Policies for Multi-Agent Systems Robust to Communication Restrictions
+Explainable Reinforcement Learning Agents Using World Models
+Implicitly Aligning Humans and Autonomous Agents through Shared Task Abstractions
+Exploring Equity of Climate Policies using Multi-Agent Multi-Objective Reinforcement Learning
+Unsupervised Feature Transformation via In-context Generation, Generator-critic LLM Agents, and Duet-play Teaming
+Simulating Filter Bubble on Short-video Recommender System with Large Language Model Agents
+Variational Offline Multi-agent Skill Discovery

@@ -1,0 +1,745 @@
+{
+  "version": "4.0",
+  "generated": "2026-11-28",
+  "note": "全真实语料 benchmark。语料已汇总至 /Users/oreo/Desktop/w1_知识图谱数据（921 文件 / 1.30GB），mtime 经复制保真验证。",
+  "real_roots": {
+    "<DATA>": "/Users/oreo/Desktop/w1_知识图谱数据"
+  },
+  "tasks": [
+    {
+      "id": "R018",
+      "type": "c",
+      "difficulty": "medium",
+      "query": "「momentum strategies」的最新版是哪个？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三上/金融计算与模拟/momentum strategies(1).pdf"
+      ],
+      "evidence_required": [
+        "version_chain"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R019",
+      "type": "c",
+      "difficulty": "medium",
+      "query": "「fuxian2018」的 (2) 版本在哪？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/fuxian2018(2).m"
+      ],
+      "evidence_required": [
+        "version_chain"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R020",
+      "type": "c",
+      "difficulty": "easy",
+      "query": "「净利润」的最新版是哪个文件？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/军工策略写作/净利润1.xlsx"
+      ],
+      "evidence_required": [
+        "version_chain"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R021",
+      "type": "c",
+      "difficulty": "easy",
+      "query": "「数据挖掘作业」写到第几次了？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三下/数据挖掘/数据挖掘作业3/数据挖掘作业3.R"
+      ],
+      "evidence_required": [
+        "version_chain"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R022",
+      "type": "c",
+      "difficulty": "easy",
+      "query": "「同花顺沪深全A」数据最新的是哪一年的？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三上/回归分析与计量/数据总览/同花顺沪深全A2022.xlsx"
+      ],
+      "evidence_required": [
+        "version_chain"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R023",
+      "type": "c",
+      "difficulty": "easy",
+      "query": "r 语言课堂的「作业」最新编号是哪一份？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三上/r语言/课堂/作业4.docx"
+      ],
+      "evidence_required": [
+        "version_chain"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R063",
+      "type": "c",
+      "difficulty": "easy",
+      "query": "「Chapter」系列教材最新到第几章？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二下/固收/固定证券收益/Chapter 4 - 2023.pdf"
+      ],
+      "evidence_required": [
+        "version_chain"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R064",
+      "type": "c",
+      "difficulty": "easy",
+      "query": "时间序列分析的「ch」课件最大编号是多少？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三下/时间序列分析/ch7.pdf"
+      ],
+      "evidence_required": [
+        "version_chain"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R065",
+      "type": "c",
+      "difficulty": "easy",
+      "query": "sql 课的「数据库」课件最新到第几讲？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三下/sql/数据库06.pdf"
+      ],
+      "evidence_required": [
+        "version_chain"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R066",
+      "type": "c",
+      "difficulty": "easy",
+      "query": "「CH3data」的最新一份是哪个？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三上/回归分析与计量/stata/第3章案例数据与代码/第3章案例数据与代码/CH3data2.dta"
+      ],
+      "evidence_required": [
+        "version_chain"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R067",
+      "type": "c",
+      "difficulty": "medium",
+      "query": "美赛的「question」写到第几题了？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/比赛/2024美赛/question4.m"
+      ],
+      "evidence_required": [
+        "version_chain"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R024",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "「底稿.xlsx」在东北证券的哪些地方有？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/底稿.xlsx",
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/航天电器/底稿.xlsx",
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/军工策略写作/底稿.xlsx"
+      ],
+      "answer_project": "东北证券",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R025",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "「score1.m」在 Matlab 目录的哪些地方？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/score1.m",
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/第7章 matlab在综合评价中的应用/score1.m"
+      ],
+      "answer_project": "Matlab",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R026",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "「中信海直.docx」在东北证券的哪些地方？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/中信海直.docx",
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/点评/中信海直/中信海直.docx"
+      ],
+      "answer_project": "东北证券",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R027",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "「建行原始数据.csv」属于哪个作业？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大四上/金融风险/金融风险模型作业/建行原始数据.csv"
+      ],
+      "answer_project": "金融风险模型作业",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R028",
+      "type": "d",
+      "difficulty": "hard",
+      "query": "把「东北证券」实习的材料找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/底稿.xlsx",
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/中信海直.docx"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券",
+      "answer_project": "东北证券",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R029",
+      "type": "d",
+      "difficulty": "hard",
+      "query": "把「市调大赛」的参赛材料找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/比赛/市调大赛/校赛答辩PPT(1).pptx"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/本科/比赛/市调大赛",
+      "answer_project": "市调大赛",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R030",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "「金融计算与模拟」课程里关于 momentum strategies 的材料有哪些？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三上/金融计算与模拟/momentum strategies.pdf",
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三上/金融计算与模拟/momentum strategies(1).pdf"
+      ],
+      "answer_project": "金融计算与模拟",
+      "evidence_required": [
+        "project_belonging",
+        "version_chain"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R044",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "把东北证券里「航天电器」相关的材料找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/航天电器/底稿.xlsx"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/航天电器",
+      "answer_project": "航天电器",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R045",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "把东北证券里「军工策略写作」的材料找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/军工策略写作/净利润1.xlsx"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/军工策略写作",
+      "answer_project": "军工策略写作",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R046",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "把东北证券里「长光卫星」的材料找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/长光卫星"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/长光卫星",
+      "answer_project": "长光卫星",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R047",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "「grpo_training.py」在哪个项目目录里？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/数据清洗/grpo_training.py"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/数据清洗",
+      "answer_project": "数据清洗",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R049",
+      "type": "d",
+      "difficulty": "easy",
+      "query": "「deep research」这个目录属于哪个实习任务？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习1/deep research"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/实习1/deep research",
+      "answer_project": "实习1",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R068",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "「2018年表1-6.xls」在 Matlab 目录的哪些地方？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/第8章 Matlab在投入产出分析中的应用/4.代码及结果/2018年表1-6.xls",
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/（更新）第8章 Matlab在投入产出分析中的应用/4.代码及结果/2018年表1-6.xls"
+      ],
+      "answer_project": "Matlab",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R069",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "「综合练习（20题）.doc」在 Matlab 目录的哪些地方？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/综合练习（20题）.doc",
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/第7章 matlab在综合评价中的应用/综合练习（20题）.doc"
+      ],
+      "answer_project": "Matlab",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R070",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "「习题讲解.docx」在 Matlab 目录的哪些地方？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/习题讲解.docx",
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/第7章 matlab在综合评价中的应用/习题讲解.docx"
+      ],
+      "answer_project": "Matlab",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R071",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "「T1-4.pdf」在金融风险目录的哪些地方？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大四上/金融风险/T1-4.pdf",
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大四上/金融风险/金融风险模型作业/T1-4.pdf"
+      ],
+      "answer_project": "金融风险",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R072",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "把东北证券里「上海沪工资料」找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/上海沪工资料"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/上海沪工资料",
+      "answer_project": "上海沪工",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R073",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "把东北证券里「帝奥微」的材料找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/帝奥微"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/帝奥微",
+      "answer_project": "帝奥微",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R074",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "把东北证券里「evtol」的材料找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/evtol"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/evtol",
+      "answer_project": "evtol",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R075",
+      "type": "d",
+      "difficulty": "medium",
+      "query": "把东北证券里「定向能武器」的材料找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/定向能武器"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/实习/东北证券/定向能武器",
+      "answer_project": "定向能武器",
+      "evidence_required": [
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R031",
+      "type": "a",
+      "difficulty": "easy",
+      "query": "打开「校赛答辩PPT(1).pptx」。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/比赛/市调大赛/校赛答辩PPT(1).pptx"
+      ],
+      "evidence_required": [
+        "filename"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R032",
+      "type": "a",
+      "difficulty": "easy",
+      "query": "打开金融风险模型作业里的「建行原始数据.csv」。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大四上/金融风险/金融风险模型作业/建行原始数据.csv"
+      ],
+      "evidence_required": [
+        "filename",
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R076",
+      "type": "a",
+      "difficulty": "easy",
+      "query": "打开「dpo_zh.jsonl」。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/数据清洗/dpo_zh.jsonl"
+      ],
+      "evidence_required": [
+        "filename"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R077",
+      "type": "a",
+      "difficulty": "easy",
+      "query": "打开 MedicalGPT 项目的「chatpdf.py」。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/MedicalGPT/chatpdf.py"
+      ],
+      "evidence_required": [
+        "filename",
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R033",
+      "type": "b",
+      "difficulty": "medium",
+      "query": "把「数据挖掘」课程的全部作业找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三下/数据挖掘/数据挖掘作业1/数据挖掘作业1.R",
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三下/数据挖掘/数据挖掘作业2/数据挖掘作业2.R",
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三下/数据挖掘/数据挖掘作业3/数据挖掘作业3.R"
+      ],
+      "answer_project": "数据挖掘",
+      "evidence_required": [
+        "content_match",
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R034",
+      "type": "b",
+      "difficulty": "medium",
+      "query": "Matlab 课用的那篇经济高质量发展测度的论文在哪？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/新时代中国经济高质量发展水平的测度研究_魏敏.pdf",
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/第7章 matlab在综合评价中的应用/新时代中国经济高质量发展水平的测度研究_魏敏.pdf"
+      ],
+      "answer_project": "Matlab",
+      "evidence_required": [
+        "content_match"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R052",
+      "type": "b",
+      "difficulty": "medium",
+      "query": "把「数据清洗」项目的文档和工具找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/数据清洗/dpo_zh.jsonl",
+        "/Users/oreo/Desktop/w1_知识图谱数据/数据清洗/grpo_training.py"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/数据清洗",
+      "answer_project": "数据清洗",
+      "evidence_required": [
+        "content_match",
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R078",
+      "type": "b",
+      "difficulty": "medium",
+      "query": "把「大二上」的作业材料找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/fuxian2018(2).m",
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上/Matlab/score1.m"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/本科/大二上",
+      "answer_project": "大二上",
+      "evidence_required": [
+        "content_match",
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R079",
+      "type": "b",
+      "difficulty": "medium",
+      "query": "把「大三下」的作业材料找出来。",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三下/数据挖掘/数据挖掘作业3/数据挖掘作业3.R",
+        "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三下/时间序列分析/ch7.pdf"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/本科/大三下",
+      "answer_project": "大三下",
+      "evidence_required": [
+        "content_match",
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R080",
+      "type": "b",
+      "difficulty": "medium",
+      "query": "「读论文」里关于爬虫的资料在哪？",
+      "answer_files": [
+        "/Users/oreo/Desktop/w1_知识图谱数据/实习1/读论文/爬虫"
+      ],
+      "answer_dir": "/Users/oreo/Desktop/w1_知识图谱数据/实习1/读论文/爬虫",
+      "answer_project": "爬虫",
+      "evidence_required": [
+        "content_match",
+        "project_belonging"
+      ],
+      "has_answer": true,
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R016",
+      "type": "f",
+      "difficulty": "easy",
+      "has_answer": false,
+      "query": "帮我找 2023 年参加数学建模竞赛的论文。",
+      "answer_files": [],
+      "evidence_required": [],
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R017",
+      "type": "f",
+      "difficulty": "easy",
+      "has_answer": false,
+      "query": "找一下我在实习期间写的实习周报。",
+      "answer_files": [],
+      "evidence_required": [],
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R035",
+      "type": "f",
+      "difficulty": "easy",
+      "has_answer": false,
+      "query": "帮我找「西方哲学史」的课程作业。",
+      "answer_files": [],
+      "evidence_required": [],
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R036",
+      "type": "f",
+      "difficulty": "easy",
+      "has_answer": false,
+      "query": "找一下「量子信息导论」的作业。",
+      "answer_files": [],
+      "evidence_required": [],
+      "checked": false,
+      "annotators": []
+    },
+    {
+      "id": "R062",
+      "type": "f",
+      "difficulty": "easy",
+      "has_answer": false,
+      "query": "帮我找「音乐鉴赏」的课程作业。",
+      "answer_files": [],
+      "evidence_required": [],
+      "checked": false,
+      "annotators": []
+    }
+  ]
+}

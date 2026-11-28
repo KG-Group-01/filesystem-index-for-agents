@@ -1,0 +1,2 @@
+Towards Operational Validation of LLM-Agent Social Simulations: A Replicated Study of a Reddit-like Technology Forum
+Federated Learning for Privacy-Preserving Feedforward Control in Multi-Agent Systems
