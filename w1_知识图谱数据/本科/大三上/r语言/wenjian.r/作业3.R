@@ -1,5 +1,0 @@
-mwide=data.frame(Name=c("SAS","R语言"),Type=c("传统","新兴"),Y2013=c(300,100),Y2014=c(500,350),Y2015=c(1000,886))
-library(reshape)
-mwide1=rename(mwide,c(Y2013="2013"))
-mwide2=rename(mwide1,c(Y2014="2014"))
-(mwide3=rename(mwide2,c(Y2015="2015")))
