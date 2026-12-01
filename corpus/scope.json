@@ -1,0 +1,72 @@
+{
+  "version": "1.0",
+  "machines": [
+    {
+      "owner": "oreo",
+      "machine": {
+        "os": "Darwin",
+        "name": "OREOdeMacBook-Air.local"
+      },
+      "excluded_roots": [
+        "/Users/oreo/Desktop/实习",
+        "/Users/oreo/Desktop/淘天项目",
+        "/Users/oreo/Desktop/研究生",
+        "/Users/oreo/Documents",
+        "/Users/oreo/Downloads",
+        "/Users/oreo/Desktop/毕业论文（硕）"
+      ],
+      "roots": [
+        {
+          "path": "/Users/oreo/Desktop/w1_知识图谱数据/MedicalGPT",
+          "excludes": [],
+          "stats": {
+            "files": 110,
+            "size_gb": 0
+          }
+        },
+        {
+          "path": "/Users/oreo/Desktop/w1_知识图谱数据/实习",
+          "excludes": [],
+          "stats": {
+            "files": 138,
+            "size_gb": 0
+          }
+        },
+        {
+          "path": "/Users/oreo/Desktop/w1_知识图谱数据/实习1",
+          "excludes": [],
+          "stats": {
+            "files": 34,
+            "size_gb": 0
+          }
+        },
+        {
+          "path": "/Users/oreo/Desktop/w1_知识图谱数据/数据清洗",
+          "excludes": [],
+          "stats": {
+            "files": 56,
+            "size_gb": 0
+          }
+        },
+        {
+          "path": "/Users/oreo/Desktop/w1_知识图谱数据/本科",
+          "excludes": [],
+          "stats": {
+            "files": 582,
+            "size_gb": 0
+          }
+        }
+      ],
+      "stats_total": {
+        "files": 921,
+        "size_gb": 1.3
+      },
+      "privacy": {
+        "anonymized": true,
+        "mapping": "mapping.json"
+      },
+      "generated_at": "2026-11-26T22:00:07",
+      "corpus_root": "/Users/oreo/Desktop/w1_知识图谱数据"
+    }
+  ]
+}
