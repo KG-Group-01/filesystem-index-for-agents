@@ -1,0 +1,197 @@
+"""W2 entry points shared by the scanner, graph writers, and graph readers."""
+
+from contextlib import closing, contextmanager
+import json
+import os
+from pathlib import Path
+
+from . import database, scanner
+from .contract import RELATIONS, json_text, valid_id
+from .query import Query, live_location, location_props, location_signature
+from .scope import DEFAULT_EXCLUDES, Scope, ScopeError
+from .stats import graph_stats
+
+
+class GraphStore:
+    def __init__(self, db_path):
+        self.path = Path(db_path).resolve()
+        with closing(database.connect(self.path, "ro")) as db:
+            if db.execute("PRAGMA user_version").fetchone()[0] != 1:
+                raise ValueError("unsupported Atlas index schema")
+            row = db.execute("SELECT * FROM config").fetchone()
+            if row is None:
+                raise ValueError("Atlas index has no scope configuration")
+        self.scope = Scope(row["root"], row["device"], row["inode"], json.loads(row["excludes"]))
+
+    @classmethod
+    def create(cls, db_path, root, excludes=None):
+        path = Path(db_path).resolve()
+        root = Path(root).resolve(strict=True)
+        if not root.is_dir():
+            raise ValueError("scan root must be a directory")
+        if path.is_relative_to(root):
+            raise ValueError("store the index outside the scan root")
+        rules = None if excludes is None else tuple(sorted(set((*DEFAULT_EXCLUDES, *excludes))))
+        if rules is not None and any(not rule or rule == "." for rule in rules):
+            raise ValueError("exclude rules must be nonempty and cannot exclude the root")
+        info = root.stat()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            store = cls(path)
+            if root != store.scope.root or (info.st_dev, info.st_ino) != store.scope.identity:
+                raise ScopeError("index is already bound to another scan root")
+            if rules is not None and rules != store.scope.excludes:
+                raise ScopeError("index exclusions are fixed at creation")
+            return store
+
+        os.close(fd)
+        if rules is None:
+            rules = tuple(sorted(DEFAULT_EXCLUDES))
+        with closing(database.connect(path)) as db, db:
+            db.executescript("BEGIN IMMEDIATE;" + database.SCHEMA)
+            db.execute(
+                "INSERT INTO config(root,device,inode,excludes) VALUES (?,?,?,?)",
+                (str(root), info.st_dev, info.st_ino, json_text(rules)),
+            )
+        return cls(path)
+
+    @contextmanager
+    def _transaction(self, write=False):
+        mode = "rw" if write else "ro"
+        with closing(database.connect(self.path, mode)) as db, db:
+            db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+            yield db
+
+    def scan(self):
+        with self._transaction(write=True) as db:
+            return scanner.scan(db, self.scope)
+
+    def locate(self, relative_path):
+        """Resolve an indexed, unchanged file path to an ID."""
+        self.scope.parts(relative_path)
+        with self._transaction() as db, self.scope.open_root() as root_fd:
+            row = db.execute(
+                """SELECT l.*,f.digest FROM locations l JOIN files f ON f.id=l.file_id
+                   WHERE l.path=? AND l.active=1""", (relative_path,),
+            ).fetchone()
+            return row["file_id"] if row and live_location(self.scope, root_fd, row) else None
+
+    def iter_files(self):
+        """Yield active, scope-checked records for W3. One record per path."""
+        with self._transaction() as db, self.scope.open_root() as root_fd:
+            for row in db.execute(
+                """SELECT l.*,f.digest FROM locations l JOIN files f ON f.id=l.file_id
+                   WHERE l.active=1 ORDER BY l.path"""
+            ):
+                if live_location(self.scope, root_fd, row):
+                    yield {"file_id": row["file_id"], **location_props(row)}
+
+    def open_file(self, relative_path):
+        """Return a binary stream for an indexed file. The caller closes it."""
+        self.scope.parts(relative_path)
+        with self._transaction() as db, self.scope.open_root() as root_fd:
+            row = db.execute(
+                """SELECT l.*,f.digest FROM locations l JOIN files f ON f.id=l.file_id
+                   WHERE l.path=? AND l.active=1""", (relative_path,),
+            ).fetchone()
+            if row is None:
+                raise ScopeError("path has no active indexed file")
+            try:
+                return self.scope.open_indexed_file(
+                    root_fd, relative_path, location_signature(row), row["digest"]
+                )
+            except OSError as error:
+                raise ScopeError("indexed path is unavailable or has changed") from error
+
+    def apply_graph(self, *, nodes=(), edges=(), invalidate=()):
+        """Atomically upsert W3 nodes and edges and invalidate specified old edges."""
+        with self._transaction(write=True) as db:
+            for node in nodes:
+                self._write_node(db, node)
+            for src, rel, dst in invalidate:
+                if rel not in RELATIONS or rel == "CONTAINS":
+                    raise ValueError("only semantic edges can be invalidated")
+                db.execute("UPDATE edges SET active=0 WHERE src=? AND rel=? AND dst=?", (src, rel, dst))
+            types = {}
+            for edge in edges:
+                self._write_edge(db, types, edge)
+
+    @staticmethod
+    def _write_node(db, node):
+        node_id, node_type, name = node["id"], node["type"], node["name"]
+        props = node.get("props", {})
+        if node_type in ("file", "directory") or not valid_id(node_type, node_id):
+            raise ValueError(f"invalid semantic node ID or type: {node_id}")
+        if not isinstance(name, str) or not name.strip() or not isinstance(props, dict):
+            raise ValueError("node requires a name and object props")
+        db.execute(
+            """INSERT INTO nodes(id,type,name,props) VALUES (?,?,?,?)
+               ON CONFLICT(id) DO UPDATE SET name=excluded.name, props=excluded.props""",
+            (node_id, node_type, name, json_text(props)),
+        )
+
+    @staticmethod
+    def _write_edge(db, types, edge):
+        src, rel, dst = edge["src"], edge["rel"], edge["dst"]
+        confidence, evidence = edge["confidence"], edge["evidence"]
+        if rel not in RELATIONS or rel == "CONTAINS" or src == dst:
+            raise ValueError(f"invalid semantic relation: {rel}")
+        source_types, target_types, kinds = RELATIONS[rel]
+
+        def node_type(node_id):
+            if node_id not in types:
+                row = db.execute("SELECT type FROM nodes WHERE id=?", (node_id,)).fetchone()
+                if row is None:
+                    raise ValueError(f"unknown node ID: {node_id}")
+                types[node_id] = row["type"]
+            return types[node_id]
+
+        if node_type(src) not in source_types or node_type(dst) not in target_types:
+            raise ValueError(f"invalid endpoint types for {rel}")
+        if type(confidence) not in (float, int) or not 0 <= confidence <= 1:
+            raise ValueError("confidence must be a finite number from 0 to 1")
+        if not isinstance(evidence, list) or not evidence:
+            raise ValueError("semantic edges require nonempty evidence")
+        for item in evidence:
+            if (
+                not isinstance(item, dict) or item.get("kind") not in kinds
+                or set(item) - {"kind", "refs", "detail"}
+                or not isinstance(item.get("refs"), list) or not item["refs"]
+                or any(not isinstance(ref, str) for ref in item["refs"])
+                or not isinstance(item.get("detail", ""), str)
+            ):
+                raise ValueError(f"invalid evidence for {rel}")
+            for ref in item["refs"]:
+                node_type(ref)
+        db.execute(
+            """INSERT INTO edges(src,rel,dst,confidence,evidence) VALUES (?,?,?,?,?)
+               ON CONFLICT(src,rel,dst) DO UPDATE SET confidence=excluded.confidence,
+                   evidence=excluded.evidence, active=1""",
+            (src, rel, dst, float(confidence), json_text(evidence)),
+        )
+
+    def query(self, seeds, rel_types=None, hops=1):
+        """Return the visible subgraph traversed in at most the requested hops."""
+        if isinstance(seeds, str) or isinstance(rel_types, str):
+            raise ValueError("seeds and rel_types must be collections of strings")
+        seeds = tuple(seeds)
+        if any(not isinstance(seed, str) for seed in seeds):
+            raise ValueError("seeds must contain strings")
+        if rel_types is not None:
+            rel_types = set(rel_types)
+            if rel_types - RELATIONS.keys():
+                raise ValueError("unknown relation filter")
+        if type(hops) is not int or hops < 0:
+            raise ValueError("hops must be a nonnegative integer")
+        with self._transaction() as db, self.scope.open_root() as root_fd:
+            return Query(db, self.scope, root_fd).traverse(seeds, rel_types, hops)
+
+    def stats(self):
+        with self._transaction() as db:
+            # Count full SQLite pages, including pages holding inactive history.
+            size = db.execute("PRAGMA page_count").fetchone()[0] * db.execute(
+                "PRAGMA page_size"
+            ).fetchone()[0]
+            return {"index_bytes": size, **graph_stats(db)}
