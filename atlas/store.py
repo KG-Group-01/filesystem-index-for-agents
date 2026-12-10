@@ -105,9 +105,17 @@ class GraphStore:
             except OSError as error:
                 raise ScopeError("indexed path is unavailable or has changed") from error
 
-    def apply_graph(self, *, nodes=(), edges=(), invalidate=()):
+    def apply_graph(self, *, nodes=(), edges=(), invalidate=(), replace_evidence_prefix=None):
         """Atomically upsert W3 nodes and edges and invalidate specified old edges."""
         with self._transaction(write=True) as db:
+            if replace_evidence_prefix is not None:
+                if not isinstance(replace_evidence_prefix, str) or not replace_evidence_prefix.strip():
+                    raise ValueError("replacement evidence prefix must be nonempty")
+                db.execute(
+                    """UPDATE edges SET active=0
+                       WHERE active=1 AND substr(json_extract(evidence, '$[0].detail'), 1, ?) = ?""",
+                    (len(replace_evidence_prefix), replace_evidence_prefix),
+                )
             for node in nodes:
                 self._write_node(db, node)
             for src, rel, dst in invalidate:
@@ -116,7 +124,7 @@ class GraphStore:
                 db.execute("UPDATE edges SET active=0 WHERE src=? AND rel=? AND dst=?", (src, rel, dst))
             types = {}
             for edge in edges:
-                self._write_edge(db, types, edge)
+                self._write_edge(db, types, edge, replace_evidence_prefix)
 
     @staticmethod
     def _write_node(db, node):
@@ -133,7 +141,7 @@ class GraphStore:
         )
 
     @staticmethod
-    def _write_edge(db, types, edge):
+    def _write_edge(db, types, edge, evidence_prefix=None):
         src, rel, dst = edge["src"], edge["rel"], edge["dst"]
         confidence, evidence = edge["confidence"], edge["evidence"]
         if rel not in RELATIONS or rel == "CONTAINS" or src == dst:
@@ -165,11 +173,15 @@ class GraphStore:
                 raise ValueError(f"invalid evidence for {rel}")
             for ref in item["refs"]:
                 node_type(ref)
+        if evidence_prefix is not None and not evidence[0].get("detail", "").startswith(evidence_prefix):
+            raise ValueError("replacement edge is missing the producer evidence prefix")
         db.execute(
             """INSERT INTO edges(src,rel,dst,confidence,evidence) VALUES (?,?,?,?,?)
                ON CONFLICT(src,rel,dst) DO UPDATE SET confidence=excluded.confidence,
-                   evidence=excluded.evidence, active=1""",
-            (src, rel, dst, float(confidence), json_text(evidence)),
+                   evidence=excluded.evidence, active=1
+               WHERE ? IS NULL OR substr(json_extract(edges.evidence, '$[0].detail'), 1, ?) = ?""",
+            (src, rel, dst, float(confidence), json_text(evidence), evidence_prefix,
+             len(evidence_prefix or ""), evidence_prefix),
         )
 
     def query(self, seeds, rel_types=None, hops=1):
@@ -187,6 +199,12 @@ class GraphStore:
             raise ValueError("hops must be a nonnegative integer")
         with self._transaction() as db, self.scope.open_root() as root_fd:
             return Query(db, self.scope, root_fd).traverse(seeds, rel_types, hops)
+
+    def export(self):
+        """Return all visible nodes and edges using W2's query authorization."""
+        with self._transaction() as db, self.scope.open_root() as root_fd:
+            seeds = (row["id"] for row in db.execute("SELECT id FROM nodes ORDER BY id"))
+            return Query(db, self.scope, root_fd).traverse(seeds, None, 1)
 
     def stats(self):
         with self._transaction() as db:

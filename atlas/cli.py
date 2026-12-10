@@ -2,9 +2,11 @@
 
 import argparse
 import json
+from pathlib import Path
 import sqlite3
 import sys
 
+from .relations import rebuild
 from .store import GraphStore
 
 
@@ -22,6 +24,11 @@ def _parser():
     query.add_argument("--rel", action="append", help="relationship to follow; repeatable")
     query.add_argument("--hops", type=int, default=1)
     query.add_argument("seeds", nargs="+")
+    build = commands.add_parser("build", help="infer version, project and file class relationships")
+    build.add_argument("--db", required=True)
+    build.add_argument("--project-roots", type=Path, help="JSON object mapping relative roots to names")
+    export = commands.add_parser("export", help="export the full visible graph as JSON")
+    export.add_argument("--db", required=True)
     return parser
 
 
@@ -39,6 +46,18 @@ def main(argv=None):
             result = store.scan()
         elif args.command == "stats":
             result = GraphStore(args.db).stats()
+        elif args.command == "build":
+            roots = None
+            if args.project_roots is not None:
+                roots = json.loads(args.project_roots.read_text(encoding="utf-8-sig"))
+                if not isinstance(roots, dict) or any(not isinstance(name, str) for name in roots.values()):
+                    raise ValueError("project roots must map relative paths to project names")
+                scope = GraphStore(args.db).scope
+                for path in roots:
+                    scope.parts(path)
+            result = rebuild(GraphStore(args.db), roots)
+        elif args.command == "export":
+            result = GraphStore(args.db).export()
         else:
             result = GraphStore(args.db).query(args.seeds, args.rel, args.hops)
     except (OSError, ValueError, sqlite3.Error) as error:
