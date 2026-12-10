@@ -1,0 +1,37 @@
+# W3 图关系与版本
+
+W3 在 W2 的 SQLite 索引中构建版本族、项目归属和文件类。W4 可用现有的 `query` 查询这些边。版本边从旧文件指向新文件，所有新增边都带 schema 规定的证据。
+
+## 使用
+
+在支持 W2 扫描器的 POSIX 环境中运行。Python 需要 3.11 或以上版本。
+
+```bash
+python -m atlas scan --db atlas.sqlite --root /path/to/authorized-corpus
+python -m atlas build --db atlas.sqlite > candidates.json
+python -m atlas export --db atlas.sqlite > graph.json
+python -m atlas query --db atlas.sqlite --rel NEXT_VERSION --rel IN_WORK --hops 2 <file-id>
+```
+
+如需人工确认项目，可准备 JSON 对象，例如 `{"课程作业/图谱": "知识图谱课程项目"}`，然后给 build 增加 `--project-roots projects.json`。路径以扫描根为基准。build 的 JSON 包含候选列表，供人工复核。真实语料导出的图和候选会包含相对路径，应在组内授权范围使用。
+
+## 推断与证据
+
+- `IN_WORK` 按去掉显式数字版本号后的文件名、扩展名和作用域聚合。确认项目后可跨该项目的目录聚合，其余按同目录处理。多个版本族共用同一内容 ID 时，保留候选，避免冲突归属。
+- `NEXT_VERSION` 根据数字顺序建立相邻边，例如 v2 早于 v10。同一版本号对应多个文件、同一内容 ID 对应多个版本号时，歧义段只保留候选。
+- `IN_PROJECT` 使用人工配置或最近的项目清单文件，比如 pyproject.toml。项目依据不足或存在多个项目根时只给候选。
+- `IN_CLASS` 将扩展名映射到八个固定文件类，证据记录实际观测的扩展名。当前实现用元数据推断，内容抽取暂缓。
+- 重建在 W2 的一个事务中撤下旧的 W3 推断边并写入新结果。已有的其他来源边优先保留。导出通过 W2 的可见性检查读取整个图，用与查询相同的 nodes/edges JSON。
+
+## 验收
+
+```bash
+python -m atlas.w3_evaluate --seed 73 --projects 1000
+python -m atlas.w3_evaluate --seed 73 --projects 1000 --w1-zips /path/to/zip-directory
+```
+
+详见 `w3-results.json`。51,960 条合成记录中，版本链方向准确率为 100%，版本相邻边召回率为 87.62%，版本相邻边精确率为 99.18%，项目归属微平均 F1 为 98.00%，带证据边占比为 100%，冲突边率为 0%。方向准确率以预测出的真值相邻文件对为分母，召回率计入缺失边。项目指标受合成数据中项目清单文件的覆盖率影响。
+
+四个 W1 压缩包共 847 个文件、799 个唯一内容 ID。当前规则生成了 801 条文件分类边，未确认项目或版本链。这个冒烟测试从 ZIP 读取路径和内容指纹，输出汇总计数。
+
+在 Windows 上使用扫描记录夹具验证了实际 W2 SQLite 写入、查询、重复建图、人工边保留、失效处理及完整导出。W2 的 POSIX 目录扫描仍需在 Linux 或 macOS 上跑一次端到端验收。

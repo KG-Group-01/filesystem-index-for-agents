@@ -1,0 +1,39 @@
+{
+  "synthetic": {
+    "seed": 73,
+    "projects": 1000,
+    "file_records": 51960,
+    "version_chain_direction_acc": 1.0,
+    "version_chain_recall": 0.8762,
+    "version_chain_precision": 0.9917748264412919,
+    "project_belonging_f1": 0.9799839871897518,
+    "edge_with_evidence_ratio": 1.0,
+    "conflict_edges_ratio": 0.0,
+    "counts": {
+      "truth_version_edges": 30000,
+      "predicted_version_edges": 26504,
+      "correct_version_edges": 26286,
+      "reversed_version_edges": 0,
+      "truth_project_memberships": 50960,
+      "predicted_project_memberships": 48960,
+      "correct_project_memberships": 48960,
+      "edges": 163011,
+      "edges_with_evidence": 163011,
+      "conflict_edges": 0,
+      "candidate_count": 3000
+    }
+  },
+  "w1_zip_smoke": {
+    "archive_files": 847,
+    "unique_content_ids": 799,
+    "inferred_nodes": {
+      "file_class": 8
+    },
+    "inferred_edges": {
+      "IN_CLASS": 801
+    },
+    "candidates": {
+      "project": 799
+    }
+  }
+}
