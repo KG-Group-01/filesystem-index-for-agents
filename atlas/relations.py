@@ -39,8 +39,11 @@ ENDPOINTS = {
 EVIDENCE_PREFIX = "atlas:w3:v1 "
 
 
-def normalize(path):
-    path = PurePosixPath(str(path).replace("\\", "/"))
+def normalize(path, *, allow_root=False):
+    text = str(path)
+    if allow_root and text == ".":
+        return PurePosixPath(".")
+    path = PurePosixPath(text.replace("\\", "/"))
     if not path.parts or path.is_absolute() or ".." in path.parts or ":" in path.parts[0]:
         raise ValueError("W3 requires paths relative to the scanned root")
     return path
@@ -77,10 +80,10 @@ def build_graph(files, project_roots=None):
         path, file_id = normalize(row["path"]), row["file_id"]
         if file_rows.setdefault(path, file_id) != file_id:
             raise ValueError(f"Inconsistent file IDs for {path}")
-    roots = {
-        normalize(path): (str(name).strip(), {"configured_root": str(normalize(path))})
-        for path, name in (project_roots or {}).items()
-    }
+    roots = {}
+    for path, name in (project_roots or {}).items():
+        root = normalize(path, allow_root=True)
+        roots[root] = (str(name).strip(), {"configured_root": str(root)})
     if any(not name for name, _ in roots.values()):
         raise ValueError("Project names must be nonempty")
     for path in sorted(file_rows):

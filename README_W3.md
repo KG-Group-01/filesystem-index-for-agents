@@ -13,7 +13,7 @@ python -m atlas export --db atlas.sqlite > graph.json
 python -m atlas query --db atlas.sqlite --rel NEXT_VERSION --rel IN_WORK --hops 2 <file-id>
 ```
 
-如需人工确认项目，可准备 JSON 对象，例如 `{"课程作业/图谱": "知识图谱课程项目"}`，然后给 build 增加 `--project-roots projects.json`。路径以扫描根为基准。build 的 JSON 包含候选列表，供人工复核。真实语料导出的图和候选会包含相对路径，应在组内授权范围使用。
+如需人工确认项目，可准备 JSON 对象，例如 `{"课程作业/图谱": "知识图谱课程项目"}`，然后给 build 增加 `--project-roots projects.json`。路径以扫描根为基准。若扫描根本身就是一个项目，使用 `{".": "知识图谱课程项目"}`；只有精确的 `.` 表示根，不接受空字符串或 `./`。嵌套目录中更近的人工项目根或项目清单文件仍优先；同一个根同时有人工配置与清单文件时，使用人工名称和证据。此配置影响已扫描文件的项目归属和版本分组，不扩大扫描授权范围。build 的 JSON 包含候选列表，供人工复核。真实语料导出的图和候选会包含相对路径，应在组内授权范围使用。
 
 ## 推断与证据
 
