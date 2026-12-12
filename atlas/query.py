@@ -4,7 +4,7 @@ from collections import defaultdict, deque
 import json
 import stat
 
-from .scope import file_identity, file_signature
+from .scope import ScopeError, file_identity, file_signature
 
 
 MEMBERSHIP_TARGETS = {"IN_WORK": "work", "IN_PROJECT": "project", "IN_CLASS": "file_class"}
@@ -18,7 +18,7 @@ def location_signature(row):
     return tuple(row[k] for k in ("device", "inode", "size", "mtime_ns", "ctime_ns"))
 
 
-def live_location(scope, root_fd, row):
+def live_location(scope, root_fd, row, *, on_error=None):
     try:
         info = scope.lstat(root_fd, row["path"])
         if not stat.S_ISREG(info.st_mode):
@@ -30,7 +30,11 @@ def live_location(scope, root_fd, row):
             return False
         with scope.open_indexed_file(root_fd, row["path"], indexed, row["digest"]):
             return True
-    except OSError:
+    except (FileNotFoundError, NotADirectoryError, ScopeError):
+        return False
+    except OSError as error:
+        if on_error is not None:
+            on_error(error)
         return False
 
 

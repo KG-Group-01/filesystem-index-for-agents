@@ -142,8 +142,13 @@ class GraphStore:
         # Validate input before opening the filesystem; this also handles empty DBs.
         rank_files((), query)
         hits, by_content = [], {}
-        checked = stale = omitted_aliases = 0
+        checked = stale = unavailable = omitted_aliases = 0
         has_more, truncated, stop_reason = False, False, "exhausted"
+
+        def record_unavailable(error):
+            nonlocal unavailable
+            unavailable += 1
+
         with self._transaction() as db, self.scope.open_root() as root_fd:
             generation = db.execute("SELECT generation FROM config").fetchone()[0]
             rows = db.execute(
@@ -170,8 +175,10 @@ class GraphStore:
                     truncated, stop_reason = True, "check_budget"
                     break
                 checked += 1
-                if not live_location(self.scope, root_fd, row):
-                    stale += 1
+                unavailable_before = unavailable
+                if not live_location(self.scope, root_fd, row, on_error=record_unavailable):
+                    if unavailable == unavailable_before:
+                        stale += 1
                     continue
                 if previous is not None:
                     previous["aliases"].append(row["path"])
@@ -185,12 +192,22 @@ class GraphStore:
                 else:
                     has_more, truncated, stop_reason = True, True, "result_limit"
                     break
+        reasons = [] if stop_reason == "exhausted" else [stop_reason]
+        if unavailable:
+            reasons.append("resource_unavailable")
+            if stop_reason == "exhausted":
+                stop_reason = "resource_unavailable"
+            truncated = True
+            if has_more is not True:
+                has_more = None
         return {"hits": hits, "meta": {
             "ms": round((perf_counter() - started) * 1000, 3),
             "tokens": None, "token_count_method": "not_measured",
             "search_scope": "filename_and_path", "confidence_kind": "rule_strength",
             "index_generation": generation, "matched_locations": len(ranked),
             "checked_locations": checked, "stale_locations": stale,
+            "unavailable_locations": unavailable, "stop_reasons": reasons,
+            "exploration_incomplete": bool(unavailable) or stop_reason == "check_budget",
             "truncated": truncated, "has_more": has_more, "stop_reason": stop_reason,
             "aliases_truncated": omitted_aliases > 0 or truncated,
             "limit": limit, "max_checks": max_checks,

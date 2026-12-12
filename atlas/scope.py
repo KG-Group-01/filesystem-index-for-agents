@@ -8,14 +8,12 @@ from pathlib import Path
 import re
 import stat
 
+from .errors import ScopeError
+
 if os.name == "nt":
     from . import fs_windows as filesystem
 else:
     from . import fs_posix as filesystem
-
-
-class ScopeError(PermissionError):
-    """A path falls outside the index's authorization or is no longer safe."""
 
 
 DEFAULT_EXCLUDES = (".git", ".DS_Store")

@@ -9,6 +9,8 @@ import os
 from pathlib import PureWindowsPath
 import re
 import stat
+
+from .errors import ScopeError
 import struct
 from typing import NamedTuple
 
@@ -112,7 +114,7 @@ def _component(name):
     if not isinstance(name, str) or not name or name in (".", "..") or any(
         char in name for char in ("\\", "/", ":", "\0")
     ):
-        raise PermissionError("expected one ordinary relative path component")
+        raise ScopeError("expected one ordinary relative path component")
     return name
 
 
@@ -139,7 +141,7 @@ def _stat(handle):
     basic = _get_info(handle, _FILE_BASIC_INFO, _BasicInfo)
     mode = _mode(basic.attributes)
     if mode not in (stat.S_IFDIR, stat.S_IFREG):
-        raise PermissionError("links, reparse points and special files are outside the scope")
+        raise ScopeError("links, reparse points and special files are outside the scope")
     identity = _get_info(handle, _FILE_ID_INFO, _IdInfo)
     standard = _get_info(handle, _FILE_STANDARD_INFO, _StandardInfo)
     return _Stat(mode, identity.volume, int.from_bytes(identity.file_id, "little"),
@@ -150,7 +152,7 @@ def _require_kind(handle, kind):
     """Check the object actually opened, while its handle is still held."""
     mode = _mode(_get_info(handle, _FILE_BASIC_INFO, _BasicInfo).attributes)
     if mode not in (stat.S_IFDIR, stat.S_IFREG):
-        raise PermissionError("links, reparse points and special files are outside the scope")
+        raise ScopeError("links, reparse points and special files are outside the scope")
     if kind == stat.S_IFDIR and mode != kind:
         raise NotADirectoryError("expected an indexed directory")
     if kind == stat.S_IFREG and mode != kind:
@@ -177,7 +179,7 @@ def _relative_handle(parent, name, access, kind=None):
                       _NT_FILE_OPEN, _OPEN_REPARSE_POINT | _NT_SYNCHRONOUS, None, 0)
     if status < 0:
         if status & 0xffffffff == 0xC000050B:  # STATUS_REPARSE_POINT_ENCOUNTERED
-            raise PermissionError("reparse point in filesystem path")
+            raise ScopeError("reparse point in filesystem path")
         raise ct.WinError(_win_error(status))
     try:
         _require_kind(parent, stat.S_IFDIR)
@@ -203,9 +205,9 @@ def _split_root(path):
         text = text[4:]
     root = PureWindowsPath(text)
     if not root.is_absolute() or not re.fullmatch(r"[A-Za-z]:", root.drive):
-        raise PermissionError("expected an absolute local drive path")
+        raise ScopeError("expected an absolute local drive path")
     if _drive_type(root.anchor) not in (2, 3, 5, 6):  # removable, fixed, CD-ROM, RAM
-        raise PermissionError("a local filesystem drive is required")
+        raise ScopeError("a local filesystem drive is required")
     return "\\\\?\\" + root.anchor, root.parts[1:]
 
 
@@ -231,7 +233,7 @@ def open_root(path):
         if length >= len(volume_path) or not re.fullmatch(
             r"\\\\\?\\Volume\{[0-9A-Fa-f-]{36}\}\\?", volume_path.value, re.IGNORECASE
         ):
-            raise PermissionError("drive must identify a local volume root")
+            raise ScopeError("drive must identify a local volume root")
         for index, name in enumerate(parts):
             access = _TRAVERSE | (_READ_DATA if index == len(parts) - 1 else 0)
             handle = _relative_handle(handle, name, access, stat.S_IFDIR)

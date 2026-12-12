@@ -8,7 +8,7 @@ from time import perf_counter
 
 from .contract import RELATIONS, valid_id
 from .query import MEMBERSHIP_TARGETS, location_signature
-from .scope import file_identity, file_signature
+from .scope import ScopeError, file_identity, file_signature
 from .search import rank_files
 
 
@@ -131,8 +131,10 @@ class _Retrieval:
                     live = actual == indexed
                     if not live and actual[:-1] == indexed[:-1]:
                         self.reasons.add("requires_rescan")
-            except OSError:
+            except (FileNotFoundError, NotADirectoryError, ScopeError):
                 pass
+            except OSError:
+                self.reasons.add("resource_unavailable")
             self.paths[path] = live
         return self.paths[path]
 
@@ -146,8 +148,10 @@ class _Retrieval:
                 try:
                     info = self.scope.lstat(self.root_fd, row["path"])
                     live = stat.S_ISDIR(info.st_mode) and file_identity(info) == (row["device"], row["inode"])
-                except OSError:
+                except (FileNotFoundError, NotADirectoryError, ScopeError):
                     pass
+                except OSError:
+                    self.reasons.add("resource_unavailable")
             self.directories[node] = live
         return self.directories[node]
 
