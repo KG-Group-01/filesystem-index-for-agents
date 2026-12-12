@@ -19,6 +19,17 @@ def _parser():
     scan.add_argument("--exclude", action="append", help="exclude a name or relative glob; repeatable")
     stats = commands.add_parser("stats", help="report statistics for the last committed scan")
     stats.add_argument("--db", required=True)
+    locate = commands.add_parser("locate", help="search indexed filenames and relative paths")
+    locate.add_argument("--db", required=True)
+    locate.add_argument("--limit", type=int, default=10, help="maximum distinct file contents (1-50)")
+    locate.add_argument("--max-checks", type=int, default=200, help="maximum live path checks (1-5000)")
+    locate.add_argument("text", nargs="+", help="filename, partial path, or whitespace-separated keywords")
+    read = commands.add_parser("read", help="read a bounded UTF-8 preview of an indexed path")
+    read.add_argument("--db", required=True)
+    read.add_argument("--max-bytes", type=int, default=4096, help="source-byte budget (1-65536)")
+    read.add_argument("--max-chars", type=int, default=2000, help="returned Unicode characters (1-16000)")
+    read.add_argument("--file-id", help="require the file ID returned by locate")
+    read.add_argument("path", help="exact indexed relative path, using forward slashes")
     query = commands.add_parser("query", help="inspect the subgraph around one or more node IDs")
     query.add_argument("--db", required=True)
     query.add_argument("--rel", action="append", help="relationship to follow; repeatable")
@@ -48,6 +59,11 @@ def main(argv=None):
             result = store.scan()
         elif args.command == "stats":
             result = GraphStore(args.db).stats()
+        elif args.command == "locate":
+            result = GraphStore(args.db).search_files(" ".join(args.text), args.limit, args.max_checks)
+        elif args.command == "read":
+            result = GraphStore(args.db).read_text(args.path, max_bytes=args.max_bytes,
+                                                  max_chars=args.max_chars, expected_file_id=args.file_id)
         elif args.command == "build":
             roots = None
             if args.project_roots is not None:
@@ -66,5 +82,6 @@ def main(argv=None):
     except (OSError, ValueError, sqlite3.Error) as error:
         print(f"atlas: {error}", file=sys.stderr)
         return 1
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0
+    # A text preview can contain characters absent from a Windows pipe's codec.
+    print(json.dumps(result, ensure_ascii=args.command == "read", indent=2))
+    return 1 if args.command == "read" and "error" in result else 0

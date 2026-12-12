@@ -4,7 +4,7 @@ W3 在 W2 的 SQLite 索引中构建版本族、项目归属和文件类。W4 �
 
 ## 使用
 
-在支持 W2 扫描器的 POSIX 环境中运行。Python 需要 3.11 或以上版本。
+Python 需要 3.11 或以上版本。W4 接入了 Windows 原生文件后端，并保留 Linux/macOS 后端；无需 WSL。数据库记录本机目录身份，换机器后需要在新机器重新扫描。
 
 ```bash
 python -m atlas scan --db atlas.sqlite --root /path/to/authorized-corpus
@@ -65,7 +65,7 @@ python -m atlas.w3_evaluate --seed 73 --projects 1000 --w1-zips /path/to/zip-dir
 
 四个 W1 压缩包共 847 个文件、799 个唯一内容 ID。当前规则生成了 801 条文件分类边，未确认项目或版本链。这个冒烟测试从 ZIP 读取路径和内容指纹，输出汇总计数。
 
-在 Windows 上使用扫描记录夹具验证了实际 W2 SQLite 写入、查询、重复建图、人工边保留、失效处理及完整导出。W2 的 POSIX 目录扫描仍需在 Linux 或 macOS 上跑一次端到端验收。
+在 Windows 上使用扫描记录夹具验证了实际 W2 SQLite 写入、查询、重复建图、人工边保留、失效处理及完整导出。main 的 W2/W3 底座已在 Linux/macOS、Python 3.11/3.13 四组 CI 中通过真实扫描端到端验收。W4 后端整合使用同一组测试，并加入 Windows 平台。
 
 ## 版本关系回归检查
 

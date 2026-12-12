@@ -4,7 +4,7 @@ from collections import defaultdict, deque
 import json
 import stat
 
-from .scope import file_signature
+from .scope import file_identity, file_signature
 
 
 MEMBERSHIP_TARGETS = {"IN_WORK": "work", "IN_PROJECT": "project", "IN_CLASS": "file_class"}
@@ -135,9 +135,9 @@ class Query:
                 info = self.scope.lstat(self.root_fd, path)
             except OSError:
                 return None
-            if not stat.S_ISDIR(info.st_mode) or (
-                info.st_dev, info.st_ino
-            ) != (directory["device"], directory["inode"]):
+            if not stat.S_ISDIR(info.st_mode) or file_identity(info) != (
+                directory["device"], directory["inode"]
+            ):
                 return None
             props = {"path": path}
             name = path.rsplit("/", 1)[-1]
