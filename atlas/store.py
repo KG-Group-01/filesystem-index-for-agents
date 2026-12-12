@@ -4,6 +4,7 @@ from contextlib import closing, contextmanager
 import json
 import os
 from pathlib import Path
+import tempfile
 
 from . import database, scanner
 from .contract import RELATIONS, json_text, valid_id
@@ -35,10 +36,8 @@ class GraphStore:
         if rules is not None and any(not rule or rule == "." for rule in rules):
             raise ValueError("exclude rules must be nonempty and cannot exclude the root")
         info = root.stat()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        except FileExistsError:
+
+        def open_existing():
             store = cls(path)
             if root != store.scope.root or (info.st_dev, info.st_ino) != store.scope.identity:
                 raise ScopeError("index is already bound to another scan root")
@@ -46,16 +45,33 @@ class GraphStore:
                 raise ScopeError("index exclusions are fixed at creation")
             return store
 
-        os.close(fd)
-        if rules is None:
-            rules = tuple(sorted(DEFAULT_EXCLUDES))
-        with closing(database.connect(path)) as db, db:
-            db.executescript("BEGIN IMMEDIATE;" + database.SCHEMA)
-            db.execute(
-                "INSERT INTO config(root,device,inode,excludes) VALUES (?,?,?,?)",
-                (str(root), info.st_dev, info.st_ino, json_text(rules)),
-            )
-        return cls(path)
+        # Reusing a valid index does not require creating files in its directory.
+        # This check is only a fast path; publication below still handles races.
+        if path.exists():
+            return open_existing()
+
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd, name = tempfile.mkstemp(prefix=".atlas-", suffix=".tmp", dir=path.parent)
+        temporary = Path(name)
+        try:
+            os.close(fd)
+            initial_rules = tuple(sorted(DEFAULT_EXCLUDES)) if rules is None else rules
+            with closing(database.connect(temporary)) as db, db:
+                db.executescript("BEGIN IMMEDIATE;" + database.SCHEMA)
+                db.execute(
+                    "INSERT INTO config(root,device,inode,excludes) VALUES (?,?,?,?)",
+                    (str(root), info.st_dev, info.st_ino, json_text(initial_rules)),
+                )
+            # Publish only a committed, closed database, without replacing an
+            # existing index. Both paths share a directory/filesystem. Do not
+            # fall back to overwriting if the volume does not support hard links.
+            try:
+                os.link(temporary, path)
+            except FileExistsError:
+                pass  # Another creator won; validate its scope and exclusions.
+            return open_existing()
+        finally:
+            temporary.unlink(missing_ok=True)
 
     @contextmanager
     def _transaction(self, write=False):
