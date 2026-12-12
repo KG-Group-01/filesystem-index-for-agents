@@ -19,6 +19,11 @@ def _parser():
     scan.add_argument("--exclude", action="append", help="exclude a name or relative glob; repeatable")
     stats = commands.add_parser("stats", help="report statistics for the last committed scan")
     stats.add_argument("--db", required=True)
+    locate = commands.add_parser("locate", help="search indexed filenames and relative paths")
+    locate.add_argument("--db", required=True)
+    locate.add_argument("--limit", type=int, default=10, help="maximum distinct file contents (1-50)")
+    locate.add_argument("--max-checks", type=int, default=200, help="maximum live path checks (1-5000)")
+    locate.add_argument("text", nargs="+", help="filename, partial path, or whitespace-separated keywords")
     query = commands.add_parser("query", help="inspect the subgraph around one or more node IDs")
     query.add_argument("--db", required=True)
     query.add_argument("--rel", action="append", help="relationship to follow; repeatable")
@@ -48,6 +53,8 @@ def main(argv=None):
             result = store.scan()
         elif args.command == "stats":
             result = GraphStore(args.db).stats()
+        elif args.command == "locate":
+            result = GraphStore(args.db).search_files(" ".join(args.text), args.limit, args.max_checks)
         elif args.command == "build":
             roots = None
             if args.project_roots is not None:

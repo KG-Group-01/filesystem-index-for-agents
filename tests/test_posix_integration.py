@@ -6,13 +6,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-if os.name == "posix":
-    from atlas import GraphStore, ScopeError, StaleGenerationError
-    from atlas.relations import EVIDENCE_PREFIX, rebuild
+from atlas import GraphStore, ScopeError, StaleGenerationError
+from atlas.relations import EVIDENCE_PREFIX, rebuild
 
 
-@unittest.skipUnless(os.name == "posix", "requires native POSIX filesystem operations")
-class PosixIntegrationTests(unittest.TestCase):
+class NativeIntegrationTests(unittest.TestCase):
     def setUp(self):
         base = Path(self.enterContext(TemporaryDirectory())).resolve()
         self.root = base / "corpus"

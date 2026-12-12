@@ -4,14 +4,27 @@ from contextlib import closing, contextmanager
 import json
 import os
 from pathlib import Path
+from time import perf_counter
 import tempfile
 
 from . import database, scanner
 from .contract import RELATIONS, json_text, valid_id
 from .query import Query, live_location, location_props, location_signature
-from .scope import DEFAULT_EXCLUDES, Scope, ScopeError
+from .scope import DEFAULT_EXCLUDES, Scope, ScopeError, file_identity, inspect_root
+from .search import rank_files
 from .stats import graph_stats
 from .version_cycles import cyclic_version_edges
+
+
+def _comparison_path(path):
+    """Normalize Windows extended spelling only for physical containment checks."""
+    text = str(path)
+    if os.name == "nt":
+        if text[:8].casefold() == "\\\\?\\unc\\":
+            text = "\\\\" + text[8:]
+        elif text.startswith("\\\\?\\"):
+            text = text[4:]
+    return Path(text)
 
 
 class StaleGenerationError(ValueError):
@@ -40,19 +53,24 @@ class GraphStore:
     @classmethod
     def create(cls, db_path, root, excludes=None):
         path = Path(db_path).resolve()
-        root = Path(root).resolve(strict=True)
-        if not root.is_dir():
-            raise ValueError("scan root must be a directory")
-        if path.is_relative_to(root):
-            raise ValueError("store the index outside the scan root")
+        # Inspect the literal Windows path before resolving any junctions.
+        # POSIX keeps canonical-root behavior (including macOS /var).
+        root = Path(os.path.abspath(root)) if os.name == "nt" else Path(root).resolve(strict=True)
         rules = None if excludes is None else tuple(sorted(set((*DEFAULT_EXCLUDES, *excludes))))
         if rules is not None and any(not rule or rule == "." for rule in rules):
             raise ValueError("exclude rules must be nonempty and cannot exclude the root")
-        info = root.stat()
+        try:
+            identity = file_identity(inspect_root(root))
+        except NotADirectoryError as error:
+            raise ValueError("scan root must be a directory") from error
+        # Resolve aliases only after authorizing the literal root; keep that
+        # literal root for all subsequent handle-relative filesystem access.
+        if _comparison_path(path).is_relative_to(_comparison_path(root.resolve(strict=True))):
+            raise ValueError("store the index outside the scan root")
 
         def open_existing():
             store = cls(path)
-            if root != store.scope.root or (info.st_dev, info.st_ino) != store.scope.identity:
+            if root != store.scope.root or identity != store.scope.identity:
                 raise ScopeError("index is already bound to another scan root")
             if rules is not None and rules != store.scope.excludes:
                 raise ScopeError("index exclusions are fixed at creation")
@@ -73,7 +91,7 @@ class GraphStore:
                 db.executescript("BEGIN IMMEDIATE;" + database.SCHEMA)
                 db.execute(
                     "INSERT INTO config(root,device,inode,excludes) VALUES (?,?,?,?)",
-                    (str(root), info.st_dev, info.st_ino, json_text(initial_rules)),
+                    (str(root), *identity, json_text(initial_rules)),
                 )
             # Publish only a committed, closed database, without replacing an
             # existing index. Both paths share a directory/filesystem. Do not
@@ -106,6 +124,75 @@ class GraphStore:
                    WHERE l.path=? AND l.active=1""", (relative_path,),
             ).fetchone()
             return row["file_id"] if row and live_location(self.scope, root_fd, row) else None
+
+    def search_files(self, query, limit=10, max_checks=200):
+        """Rank indexed names/paths, then validate only candidate locations on disk.
+
+        The old locate(relative_path) remains an exact path-to-ID operation.
+        Each result groups identical contents, retaining the best matching path
+        and up to three other matching, live paths. No file body is searched.
+        """
+        started = perf_counter()
+        if type(limit) is not int or not 1 <= limit <= 50:
+            raise ValueError("limit must be an integer from 1 to 50")
+        if type(max_checks) is not int or not 1 <= max_checks <= 5000:
+            raise ValueError("max_checks must be an integer from 1 to 5000")
+        # Validate input before opening the filesystem; this also handles empty DBs.
+        rank_files((), query)
+        hits, by_content = [], {}
+        checked = stale = omitted_aliases = 0
+        has_more, truncated, stop_reason = False, False, "exhausted"
+        with self._transaction() as db, self.scope.open_root() as root_fd:
+            generation = db.execute("SELECT generation FROM config").fetchone()[0]
+            rows = db.execute(
+                """SELECT l.*,f.digest FROM locations l JOIN files f ON f.id=l.file_id
+                   WHERE l.active=1"""
+            ).fetchall()
+            # A fresh metadata snapshot avoids stale caches after another scanner
+            # commits an update. No disk traversal occurs while ranking these rows.
+            ranked = rank_files(rows, query)
+            for position, match in enumerate(ranked):
+                row = match["row"]
+                previous = by_content.get(row["file_id"])
+                if previous is not None and len(previous["aliases"]) >= 3:
+                    omitted_aliases += 1
+                    continue
+                if checked >= max_checks:
+                    # Remaining aliases of returned contents cannot add a new
+                    # content result. Other unchecked IDs may still be stale.
+                    unseen_contents = any(
+                        item["row"]["file_id"] not in by_content
+                        for item in ranked[position:]
+                    )
+                    has_more = None if unseen_contents else False
+                    truncated, stop_reason = True, "check_budget"
+                    break
+                checked += 1
+                if not live_location(self.scope, root_fd, row):
+                    stale += 1
+                    continue
+                if previous is not None:
+                    previous["aliases"].append(row["path"])
+                elif len(hits) < limit:
+                    hit = {"path": row["path"], "file_id": row["file_id"],
+                           "score": match["score"], "why": match["why"],
+                           "confidence": match["confidence"],
+                           "match_kind": match["match_kind"], "aliases": []}
+                    hits.append(hit)
+                    by_content[row["file_id"]] = hit
+                else:
+                    has_more, truncated, stop_reason = True, True, "result_limit"
+                    break
+        return {"hits": hits, "meta": {
+            "ms": round((perf_counter() - started) * 1000, 3),
+            "tokens": None, "token_count_method": "not_measured",
+            "search_scope": "filename_and_path", "confidence_kind": "rule_strength",
+            "index_generation": generation, "matched_locations": len(ranked),
+            "checked_locations": checked, "stale_locations": stale,
+            "truncated": truncated, "has_more": has_more, "stop_reason": stop_reason,
+            "aliases_truncated": omitted_aliases > 0 or truncated,
+            "limit": limit, "max_checks": max_checks,
+        }}
 
     def iter_files(self):
         """Yield active, scope-checked records for W3. One record per path."""

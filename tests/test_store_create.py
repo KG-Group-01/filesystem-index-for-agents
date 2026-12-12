@@ -1,28 +1,19 @@
 """Recovery and publication tests for the original W2 GraphStore.create API."""
 
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing, ExitStack
+from contextlib import closing
 import errno
 import os
 from pathlib import Path
 import sqlite3
 import stat
-import sys
 import tempfile
 from threading import Barrier
 import unittest
 from unittest.mock import patch
 
 
-# The W2 scanner imports POSIX-only flags at module load. Scope the import shims
-# to this test module. Windows tests exercise SQLite creation, never the scanner.
-with ExitStack() as import_context:
-    if os.name == "nt":
-        import_context.enter_context(patch.dict(sys.modules))
-        for flag in ("O_DIRECTORY", "O_NOFOLLOW", "O_NONBLOCK"):
-            if not hasattr(os, flag):
-                import_context.enter_context(patch.object(os, flag, 0, create=True))
-    from atlas import database, GraphStore, ScopeError, store as store_module
+from atlas import database, GraphStore, ScopeError, store as store_module
 
 
 class StoreCreationTests(unittest.TestCase):
@@ -36,23 +27,6 @@ class StoreCreationTests(unittest.TestCase):
         self.db = self.index_dir / "atlas.sqlite"
         self.neighbor = self.index_dir / "keep.txt"
         self.neighbor.write_bytes(b"unrelated file")
-
-        if os.name == "nt":
-            # W2 stores native identity in signed SQLite INTEGERs. Only fixture
-            # roots get representable IDs; file operations and SQLite remain real.
-            native_stat = Path.stat
-            fixture_inodes = {self.root: 101, self.other: 102}
-
-            def root_stat(path, *args, **kwargs):
-                info = native_stat(path, *args, **kwargs)
-                if path not in fixture_inodes:
-                    return info
-                values = list(info)
-                values[stat.ST_INO] = fixture_inodes[path]
-                values[stat.ST_DEV] = 1
-                return os.stat_result(values)
-
-            self.enterContext(patch.object(Path, "stat", root_stat))
 
     def assert_directory_contains(self, *files):
         self.assertEqual(set(self.index_dir.iterdir()), {self.neighbor, *files})
@@ -209,7 +183,6 @@ class StoreCreationTests(unittest.TestCase):
     def test_two_exclusion_sets_cannot_both_claim_one_index(self):
         self.assert_one_winner([(self.root, ["*.bak"]), (self.root, ["*.tmp"])])
 
-    @unittest.skipUnless(os.name == "posix", "original W2 directory scanning requires POSIX")
     def test_newly_published_database_supports_scan_and_query(self):
         relative = "notes.txt"
         (self.root / relative).write_text("public API smoke test", encoding="utf-8")

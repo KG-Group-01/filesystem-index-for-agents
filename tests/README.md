@@ -11,11 +11,10 @@ They cover initialization failures, retries, existing-index preservation and
 concurrent publication. Thread synchronization forces both creators to reach
 publication before either proceeds; the tests do not rely on arbitrary sleeps.
 
-On Windows, the fixture supplies missing POSIX constants for module import and
-maps only its synthetic root identities to signed SQLite integers. This allows
-testing the database creation logic without changing the production scanner.
-It is not a test of native Windows scanning. The real scan/query smoke check
-runs only on POSIX.
+The creation tests use the native filesystem backend and full file identities
+on Windows, Linux and macOS. The scan/build/query/read integration checks
+also run on all three platforms. Platform-specific checks explain any skip
+in the test output; the Windows long-path check depends on SQLite support.
 
 ## Publication behavior
 

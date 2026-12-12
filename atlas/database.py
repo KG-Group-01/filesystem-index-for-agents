@@ -3,6 +3,9 @@
 import sqlite3
 
 
+# Identity columns retain schema-v1 INTEGER affinity. SQLite also permits BLOB
+# values here: scope.file_identity uses these for lossless OS IDs wider than a
+# signed 64-bit integer. Existing POSIX integer identities remain unchanged.
 SCHEMA = """
 CREATE TABLE config (
     root TEXT NOT NULL, device INTEGER NOT NULL, inode INTEGER NOT NULL,
