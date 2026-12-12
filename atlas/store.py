@@ -13,6 +13,18 @@ from .stats import graph_stats
 from .version_cycles import cyclic_version_edges
 
 
+class StaleGenerationError(ValueError):
+    """A graph proposal was derived from a superseded scan snapshot."""
+
+    def __init__(self, expected_generation, actual_generation):
+        self.expected_generation = expected_generation
+        self.actual_generation = actual_generation
+        super().__init__(
+            f"index generation changed from {expected_generation} to {actual_generation}; "
+            "run atlas build again"
+        )
+
+
 class GraphStore:
     def __init__(self, db_path):
         self.path = Path(db_path).resolve()
@@ -82,12 +94,23 @@ class GraphStore:
     def iter_files(self):
         """Yield active, scope-checked records for W3. One record per path."""
         with self._transaction() as db, self.scope.open_root() as root_fd:
-            for row in db.execute(
-                """SELECT l.*,f.digest FROM locations l JOIN files f ON f.id=l.file_id
-                   WHERE l.active=1 ORDER BY l.path"""
-            ):
-                if live_location(self.scope, root_fd, row):
-                    yield {"file_id": row["file_id"], **location_props(row)}
+            yield from self._iter_files(db, root_fd)
+
+    def file_snapshot(self):
+        """Materialize records and their scan generation in one read snapshot."""
+        with self._transaction() as db:
+            generation = db.execute("SELECT generation FROM config").fetchone()[0]
+            with self.scope.open_root() as root_fd:
+                files = list(self._iter_files(db, root_fd))
+        return {"generation": generation, "files": files}
+
+    def _iter_files(self, db, root_fd):
+        for row in db.execute(
+            """SELECT l.*,f.digest FROM locations l JOIN files f ON f.id=l.file_id
+               WHERE l.active=1 ORDER BY l.path"""
+        ):
+            if live_location(self.scope, root_fd, row):
+                yield {"file_id": row["file_id"], **location_props(row)}
 
     def open_file(self, relative_path):
         """Return a binary stream for an indexed file. The caller closes it."""
@@ -106,16 +129,26 @@ class GraphStore:
             except OSError as error:
                 raise ScopeError("indexed path is unavailable or has changed") from error
 
-    def apply_graph(self, *, nodes=(), edges=(), invalidate=(), replace_evidence_prefix=None):
+    def apply_graph(self, *, nodes=(), edges=(), invalidate=(), replace_evidence_prefix=None,
+                    expected_generation=None):
         """Atomically upsert graph data; producer replacements also defer cycles.
 
         With replace_evidence_prefix, return the number of uniquely written,
         retained edges and version-conflict candidates. Other-source edges keep
         priority. Ordinary manual writes retain their existing None return and
-        are not automatically rewritten or corrected.
+        are not automatically rewritten or corrected. When expected_generation
+        is supplied, reject stale scan output before modifying any graph data.
         """
+        if expected_generation is not None and (
+            type(expected_generation) is not int or expected_generation < 0
+        ):
+            raise ValueError("expected_generation must be a nonnegative integer")
         result = None
         with self._transaction(write=True) as db:
+            if expected_generation is not None:
+                actual = db.execute("SELECT generation FROM config").fetchone()[0]
+                if actual != expected_generation:
+                    raise StaleGenerationError(expected_generation, actual)
             if replace_evidence_prefix is not None:
                 if not isinstance(replace_evidence_prefix, str) or not replace_evidence_prefix.strip():
                     raise ValueError("replacement evidence prefix must be nonempty")

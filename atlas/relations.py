@@ -203,8 +203,10 @@ def build_graph(files, project_roots=None):
 
 def rebuild(store, project_roots=None):
     """Infer W3 relationships and atomically replace the previous W3 output."""
-    graph = build_graph(store.iter_files(), project_roots)
+    snapshot = store.file_snapshot()
+    graph = build_graph(snapshot["files"], project_roots)
     applied = store.apply_graph(nodes=graph["nodes"], edges=graph["edges"],
-                                replace_evidence_prefix=EVIDENCE_PREFIX)
+                                replace_evidence_prefix=EVIDENCE_PREFIX,
+                                expected_generation=snapshot["generation"])
     return {"nodes": len(graph["nodes"]), "edges": applied["edges"],
             "candidates": graph["candidates"] + applied["candidates"]}

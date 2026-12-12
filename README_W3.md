@@ -23,7 +23,8 @@ python -m atlas query --db atlas.sqlite --rel NEXT_VERSION --rel IN_WORK --hops 
 - `IN_CLASS` 将扩展名映射到八个固定文件类，证据记录实际观测的扩展名。当前实现用元数据推断，内容抽取暂缓。
 - 重建在 W2 的一个事务中撤下旧的 W3 推断边并写入新结果。已有的其他来源边优先保留。导出通过 W2 的可见性检查读取整个图，用与查询相同的 nodes/edges JSON。
 - 重建会在同一写入事务内检查版本环。与已有人工或其他来源关系共同成环的本次自动版本边，以及同批自动推断自身形成的环边，统一撤回并输出为 `version_conflict` 候选，保留完整拟写边及证据。处理不依赖提案顺序。已有人工关系不被自动删除；人工关系本身有环时，由统计如实报告。
-- 版本冲突检查采用与 `stats` 一致的最近扫描快照：端点和全部证据引用必须有效。它不代替重扫，也不保证建图之前的文件读取与同时发生的重扫属于同一快照。
+- 版本冲突检查采用与 `stats` 一致的最近扫描快照：端点和全部证据引用必须有效。`file_snapshot()` 在同一只读事务中返回扫描代次和文件记录；`build` 写入时在取得写锁后复核该代次。期间如有新扫描提交，将抛出 `StaleGenerationError`，在改动图之前拒绝旧结果，提示重新运行 `atlas build`。不自动重试，也不增加或修改 schema。
+- `apply_graph` 新增可选参数 `expected_generation`，必须是非负整数；省略时保持原人工写入方式。原 `iter_files()` 流式接口保留。该保护只针对同一索引的已提交扫描，不检测同代人工配置变化、同路径数据库替换或未重扫的磁盘变化。
 - `build` 返回的 `edges` 是本次实际写入并保留的唯一边数，不包括被保护的其他来源同键边或撤回的版本冲突边。调用 `apply_graph(..., replace_evidence_prefix=...)` 也可取得 `{"edges": 数量, "candidates": [...]}`；不使用替换参数的人工写入仍返回 `None`。
 - W3 评测与 W2 统计复用同一有向环算法，任意长度版本环的边均计为冲突；同一文件归属多个版本族时，相应 `IN_WORK` 边继续计入冲突。评测输入为 W3 的语义图，不含 `CONTAINS` 结构边。
 
@@ -44,7 +45,7 @@ python -m atlas.w3_evaluate --seed 73 --projects 1000 --w1-zips /path/to/zip-dir
 ## 版本关系回归检查
 
 ```bash
-python -B -m unittest discover -s tests -p 'test_version_*.py' -v
+python -B -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-测试用真实 SQLite 事务及合成的已扫描文件状态验证版本纠正、环统计、重复建图和回滚；Windows 只在测试导入阶段临时补齐 POSIX 常量。这不属于 POSIX 扫描端到端验收。
+测试用真实 SQLite 事务及合成的已扫描文件状态验证版本纠正、环统计、重复建图、扫描代次交错和回滚；Windows 只在测试导入阶段临时补齐 POSIX 常量。这不属于 POSIX 扫描端到端验收。
