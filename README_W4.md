@@ -1,6 +1,6 @@
-# W4 开发进度：locate
+# W4 开发进度：locate 与 read
 
-当前完成文件名和路径检索，可通过命令行或 Python API 使用。原有 W2 `GraphStore.locate(relative_path)` 的精确定位语义保持不变。
+当前完成文件名/路径检索及受限文本读取，可通过命令行或 Python API 使用。原有 W2 `GraphStore.locate(relative_path)` 的精确定位语义保持不变。
 
 ```bash
 python -m atlas locate --db /path/to/atlas.sqlite "Colormaps.ipynb"
@@ -27,9 +27,49 @@ Python 接口为 `GraphStore(db_path).search_files(query, limit=10, max_checks=2
 
 MCP 服务、统一上下文预算、实际 token 计量和 `query_log` 将在后续阶段接入。当前 `meta.tokens=null`、`token_count_method=not_measured`，不将估算值当作已测 token，也不声称已经满足 2k token 的完整验收。
 
+## read：受限文本预览
+
+```bash
+python -m atlas read --db /path/to/atlas.sqlite "课程/讲义.md"
+python -m atlas read --db /path/to/atlas.sqlite --max-bytes 4096 --max-chars 1200 "课程/讲义.md"
+```
+
+Python 接口：`GraphStore(db_path).read_text(relative_path, *, max_bytes=4096, max_chars=2000, expected_file_id=None)`。
+
+路径必须使用 `locate` 返回的原样相对路径和正斜线。可将命中的 `file_id` 传入 `expected_file_id`（CLI 为 `--file-id`）；如果路径已被重新扫描为另一份内容，读取会拒绝并提示重新定位。原 W2 `open_file()` 的二进制流接口保持不变。
+
+### 支持范围与返回
+
+本阶段读取常见纯文本格式和无扩展名文件，采用严格 UTF-8，兼容 UTF-8 BOM。支持 Markdown、Python/其他常见源码、JSON、CSV、HTML/XML、配置、日志等；完整扩展名列表见 [reader.py](atlas/reader.py) 的 `TEXT_SUFFIXES`。`.ipynb` 返回原始 JSON 文本前缀，不提取单元格、不执行代码。
+
+成功返回统一的 `hits` / `meta`：唯一命中包含 `path/file_id/score/why/confidence`，另有 `text` 和 `encoding`。`score=1` 与 `confidence=1` 表示精确路径和索引身份校验规则通过，不是语义匹配概率。`meta` 包含：
+
+| 字段 | 含义 |
+|---|---|
+| `status` | 成功为 `ok`，格式/编码不支持时为相应错误码 |
+| `index_generation` | 本次读取采用的索引快照代次 |
+| `file_size_bytes` / `bytes_read` | 已索引文件大小 / 本次读取的正文源字节数 |
+| `characters_returned` | 实际返回的 Unicode 字符数；不是 token 数 |
+| `max_bytes` / `max_chars` | 本次请求采用的上限 |
+| `truncated` / `truncation_reasons` | 成功预览是否截断；原因是 `byte_limit`、`character_limit`，或两者 |
+| `content_scope` | 固定为 `file_prefix`，只读取文件开头，未验证或返回全文 |
+| `tokens` / `token_count_method` / `ms` | 暂为 `null` / `not_measured`，以及函数内部耗时 |
+
+`max_bytes` 必须是 1–65,536 的整数，`max_chars` 必须是 1–16,000 的整数，Python 布尔值不作为整数接受。源文件读取使用无缓冲的限量调用，不为判断截断多读一个字节，也不触发全文件哈希；系统缓存和磁盘块大小不计入应用层字节预算。内存中仅保留受限前缀。截断位置落在多字节字符中间时不返回半个字符；真实 EOF 处存在不完整字符则返回编码错误。字符上限按 Unicode 码点计，保留原换行；UTF-8 BOM 不进入正文。空文本文件是成功结果。
+
+PDF、Office、图片、压缩包等不作文本提取。未支持的扩展名、已识别的二进制文件头或非文本控制字符返回 `unsupported_format`；UTF-16/UTF-32、无效 UTF-8 等返回 `unsupported_encoding`。错误结果是 `hits=[]`，另有 `error.code/message`，不附带部分正文，CLI 输出 JSON 并以 1 退出。格式和编码识别只检查实际读取的前缀；错误结果的 `truncated=false` 不表示全文已读取或可解码。
+
+### 授权与新鲜度
+
+只读取授权根内、未排除且仍有效的索引位置，不跟随符号链接/重解析点。读取采用同一索引快照和安全文件句柄，要求设备、文件身份、大小、mtime、ctime 均与索引一致，并在读取后核对句柄、路径和根目录。读取过程发现变化时，不返回已读正文。
+
+新 `read` 的校验比旧二进制接口更保守：即便只是 ctime 等元数据变化，也要求重新扫描；这样避免旧接口为确认内容未变而全量重新计算哈希。旧 `open_file` 保留原有兼容行为。路径越界、被排除、未索引、失效或预期文件 ID 不匹配，会抛出 `ScopeError`；非法参数抛出 `ValueError`。CLI 沿用 `atlas` 的 stderr 错误信息和非零退出状态。
+
+CLI 的 JSON 使用 ASCII 转义，确保 Windows 的 GBK 等管道也能输出中文与 emoji；JSON 解析后会还原原文。这里是文本读取 API 和 CLI，尚未注册为 MCP 工具。统一 token 预算、查询日志和 `atlas serve` 仍待后续完成。
+
 ## 验证
 
-`python -B -m unittest discover -s tests -p 'test_*.py' -v` 包含排序、中文路径、同内容多路径、失效结果补位、外部重扫、预算截断及旧 W2 接口兼容测试。真实语料查询检查与 W5 的 Agent 任务完成率评测是不同范围的验证。
+`python -B -m unittest discover -s tests -p 'test_*.py' -v` 包含排序、中文路径、同内容多路径、失效结果补位、外部重扫、预算截断、文本读取的编码/预算/变化校验及旧 W2 接口兼容测试。真实语料查询检查与 W5 的 Agent 任务完成率评测是不同范围的验证。
 
 ## 上游整合
 

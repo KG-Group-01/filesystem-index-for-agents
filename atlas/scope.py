@@ -119,7 +119,7 @@ class Scope:
         with self.parent_fd(root_fd, parts[:-1]) as parent:
             return filesystem.stat_child(parent, parts[-1])
 
-    def open_indexed_file(self, root_fd, path, signature, digest):
+    def open_indexed_file(self, root_fd, path, signature, digest, *, require_exact_signature=False):
         parts = self.parts(path)
         if not parts:
             raise ScopeError("path does not name a file")
@@ -131,6 +131,8 @@ class Scope:
             if not stat.S_ISREG(info.st_mode) or current[:-1] != signature[:-1]:
                 raise ScopeError("file changed since the last scan")
             if current != signature:
+                if require_exact_signature:
+                    raise ScopeError("file metadata changed; scan again before bounded reading")
                 # Filesystems can change ctime for metadata edits without editing bytes.
                 if hashlib.file_digest(stream, "sha1").hexdigest() != digest:
                     raise ScopeError("file content changed since the last scan")

@@ -12,6 +12,7 @@ from .contract import RELATIONS, json_text, valid_id
 from .query import Query, live_location, location_props, location_signature
 from .scope import DEFAULT_EXCLUDES, Scope, ScopeError, file_identity, inspect_root
 from .search import rank_files
+from .reader import read_prefix, validate_limits
 from .stats import graph_stats
 from .version_cycles import cyclic_version_edges
 
@@ -231,6 +232,50 @@ class GraphStore:
                 )
             except OSError as error:
                 raise ScopeError("indexed path is unavailable or has changed") from error
+
+    def read_text(self, relative_path, *, max_bytes=4096, max_chars=2000,
+                  expected_file_id=None):
+        """Return a bounded UTF-8 preview of one active, unchanged indexed path."""
+        started = perf_counter()
+        validate_limits(max_bytes, max_chars)
+        if expected_file_id is not None and (
+            not isinstance(expected_file_id, str) or not valid_id("file", expected_file_id)
+        ):
+            raise ValueError("expected_file_id must be a valid file ID")
+        self.scope.parts(relative_path)
+        with self._transaction() as db, self.scope.open_root() as root_fd:
+            generation = db.execute("SELECT generation FROM config").fetchone()[0]
+            row = db.execute(
+                """SELECT l.*,f.digest FROM locations l JOIN files f ON f.id=l.file_id
+                   WHERE l.path=? AND l.active=1""", (relative_path,),
+            ).fetchone()
+            if row is None:
+                raise ScopeError("path has no active indexed file")
+            if expected_file_id is not None and row["file_id"] != expected_file_id:
+                raise ScopeError("indexed file ID differs from expected_file_id; locate again")
+            try:
+                preview = read_prefix(self.scope, root_fd, relative_path, location_signature(row),
+                                      row["digest"], max_bytes, max_chars)
+            except ScopeError:
+                raise
+            except OSError as error:
+                raise ScopeError("indexed path is unavailable or has changed; scan again") from error
+        reasons = preview.get("truncation_reasons", [])
+        meta = {"ms": round((perf_counter() - started) * 1000, 3),
+                "tokens": None, "token_count_method": "not_measured",
+                "index_generation": generation, "content_scope": "file_prefix",
+                "file_size_bytes": row["size"], "bytes_read": preview["bytes_read"],
+                "characters_returned": len(preview.get("text", "")),
+                "max_bytes": max_bytes, "max_chars": max_chars,
+                "truncated": bool(reasons), "truncation_reasons": reasons}
+        if "error" in preview:
+            meta["status"] = preview["error"]["code"]
+            return {"hits": [], "meta": meta, "error": preview["error"]}
+        meta["status"] = "ok"
+        return {"hits": [{"path": relative_path, "file_id": row["file_id"],
+                          "score": 1.0, "why": ["indexed_path", "identity_verified"],
+                          "confidence": 1.0, "text": preview["text"],
+                          "encoding": preview["encoding"]}], "meta": meta}
 
     def apply_graph(self, *, nodes=(), edges=(), invalidate=(), replace_evidence_prefix=None,
                     expected_generation=None):
