@@ -1,10 +1,13 @@
 """Scope-checked graph traversal over one database snapshot."""
 
-from collections import deque
+from collections import defaultdict, deque
 import json
 import stat
 
 from .scope import file_signature
+
+
+MEMBERSHIP_TARGETS = {"IN_WORK": "work", "IN_PROJECT": "project", "IN_CLASS": "file_class"}
 
 
 def location_props(row):
@@ -32,16 +35,75 @@ def live_location(scope, root_fd, row):
 
 
 class Query:
-    def __init__(self, db, scope, root_fd):
+    def __init__(self, db, scope, root_fd, *, current_only=False):
         self.db = db
         self.scope = scope
         self.root_fd = root_fd
+        self.current_only = current_only
         self.cache = {}
+        self.current_members = None
 
-    def node(self, node_id):
+    def _raw_node(self, node_id):
         if node_id not in self.cache:
             self.cache[node_id] = self._load_node(node_id)
         return self.cache[node_id]
+
+    def node(self, node_id):
+        node = self._raw_node(node_id)
+        if self.current_only and node and node["type"] in MEMBERSHIP_TARGETS.values():
+            if self.current_members is None:
+                self.current_members = self._supported_members()
+            if node_id not in self.current_members:
+                return None
+        return node
+
+    def _supported_members(self):
+        """Find the least set supported by live files and valid membership edges.
+
+        A member edge may cite its own target, but every other semantic ref
+        needs independent support. Raw visibility is cached separately so
+        self references and mutually dependent historical nodes cannot recurse.
+        Compute once in this read transaction, regardless of hops/rel filters.
+        """
+        requirements, waiting, ready = [], defaultdict(list), deque()
+        for edge in self.db.execute(
+            """SELECT src,rel,dst,evidence FROM edges
+               WHERE active=1 AND rel IN ('IN_WORK','IN_PROJECT','IN_CLASS')"""
+        ):
+            target = self._raw_node(edge["dst"])
+            if not target or target["type"] != MEMBERSHIP_TARGETS[edge["rel"]]:
+                continue
+            evidence = json.loads(edge["evidence"])
+            refs = {edge["src"]} | {ref for item in evidence for ref in item["refs"]}
+            nodes = {ref: self._raw_node(ref) for ref in refs}
+            if any(node is None for node in nodes.values()):
+                continue
+            # File -> work -> project/class is the only membership direction.
+            source_type = nodes[edge["src"]]["type"]
+            if source_type != "file" and not (
+                source_type == "work" and edge["rel"] != "IN_WORK"
+            ):
+                continue
+            needed = {ref for ref, node in nodes.items()
+                      if ref != edge["dst"] and node["type"] in MEMBERSHIP_TARGETS.values()}
+            if not needed:
+                ready.append(edge["dst"])
+            else:
+                index = len(requirements)
+                requirements.append([edge["dst"], len(needed)])
+                for ref in needed:
+                    waiting[ref].append(index)
+        supported = set()
+        while ready:
+            node_id = ready.popleft()
+            if node_id in supported:
+                continue
+            supported.add(node_id)
+            for index in waiting.get(node_id, ()):
+                requirements[index][1] -= 1
+                if requirements[index][1] == 0:
+                    ready.append(requirements[index][0])
+        return supported
 
     def _load_node(self, node_id):
         row = self.db.execute("SELECT * FROM nodes WHERE id=?", (node_id,)).fetchone()

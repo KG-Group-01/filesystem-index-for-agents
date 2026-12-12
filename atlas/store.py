@@ -263,8 +263,10 @@ class GraphStore:
         )
         return changed.rowcount == 1
 
-    def query(self, seeds, rel_types=None, hops=1):
-        """Return the visible subgraph traversed in at most the requested hops."""
+    def query(self, seeds, rel_types=None, hops=1, *, current_only=False):
+        """Return a scope-checked subgraph, optionally hiding unsupported entities."""
+        if type(current_only) is not bool:
+            raise ValueError("current_only must be a boolean")
         if isinstance(seeds, str) or isinstance(rel_types, str):
             raise ValueError("seeds and rel_types must be collections of strings")
         seeds = tuple(seeds)
@@ -277,13 +279,15 @@ class GraphStore:
         if type(hops) is not int or hops < 0:
             raise ValueError("hops must be a nonnegative integer")
         with self._transaction() as db, self.scope.open_root() as root_fd:
-            return Query(db, self.scope, root_fd).traverse(seeds, rel_types, hops)
+            return Query(db, self.scope, root_fd, current_only=current_only).traverse(seeds, rel_types, hops)
 
-    def export(self):
-        """Return all visible nodes and edges using W2's query authorization."""
+    def export(self, *, current_only=False):
+        """Export visible data; current_only requires live members for semantic groups."""
+        if type(current_only) is not bool:
+            raise ValueError("current_only must be a boolean")
         with self._transaction() as db, self.scope.open_root() as root_fd:
             seeds = (row["id"] for row in db.execute("SELECT id FROM nodes ORDER BY id"))
-            return Query(db, self.scope, root_fd).traverse(seeds, None, 1)
+            return Query(db, self.scope, root_fd, current_only=current_only).traverse(seeds, None, 1)
 
     def stats(self):
         with self._transaction() as db:

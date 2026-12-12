@@ -23,12 +23,14 @@ def _parser():
     query.add_argument("--db", required=True)
     query.add_argument("--rel", action="append", help="relationship to follow; repeatable")
     query.add_argument("--hops", type=int, default=1)
+    query.add_argument("--current-only", action="store_true", help="hide semantic groups without live members")
     query.add_argument("seeds", nargs="+")
     build = commands.add_parser("build", help="infer version, project and file class relationships")
     build.add_argument("--db", required=True)
     build.add_argument("--project-roots", type=Path, help="JSON object mapping relative roots to names")
     export = commands.add_parser("export", help="export the full visible graph as JSON")
     export.add_argument("--db", required=True)
+    export.add_argument("--current-only", action="store_true", help="hide semantic groups without live members")
     return parser
 
 
@@ -57,9 +59,10 @@ def main(argv=None):
                     scope.parts(path)
             result = rebuild(GraphStore(args.db), roots)
         elif args.command == "export":
-            result = GraphStore(args.db).export()
+            result = GraphStore(args.db).export(current_only=args.current_only)
         else:
-            result = GraphStore(args.db).query(args.seeds, args.rel, args.hops)
+            result = GraphStore(args.db).query(args.seeds, args.rel, args.hops,
+                                               current_only=args.current_only)
     except (OSError, ValueError, sqlite3.Error) as error:
         print(f"atlas: {error}", file=sys.stderr)
         return 1

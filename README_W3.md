@@ -32,6 +32,28 @@ python -m atlas query --db atlas.sqlite --rel NEXT_VERSION --rel IN_WORK --hops 
 - W3 评测与 W2 统计复用同一有向环算法，任意长度版本环的边均计为冲突；同一文件归属多个版本族时，相应 `IN_WORK` 边继续计入冲突。评测输入为 W3 的语义图，不含 `CONTAINS` 结构边。
 
 
+## 当前视图与历史记录
+
+节点失去全部有效成员后仍保留在数据库中，默认 `query` / `export` 继续返回符合原可见性规则的历史语义节点。W4 的当前项目列表、概览及按 ID 查询可显式使用：
+
+```python
+store.export(current_only=True)
+store.query([project_id], hops=0, current_only=True)
+```
+
+```bash
+python -m atlas export --db atlas.sqlite --current-only
+python -m atlas query --db atlas.sqlite --current-only --hops 0 <project-id>
+```
+
+此视图只过滤没有当前文件支撑的 `work`、`project` 和 `file_class`。有效支撑来自 active 的 `IN_WORK`、`IN_PROJECT`、`IN_CLASS` 成员关系；项目和文件类可以通过当前版本族间接获得文件成员。文件必须通过查询时的路径与内容身份校验，证据中的文件/目录引用也须可见。一个版本族只剩一份有效文件时仍可显示；这不证明还有完整版本链。`session` 保持原来的历史访问记录语义。
+
+成员边可以引用其目标自身；其他 `work`、`project`、`file_class` 证据引用必须有独立的当前成员支撑。仅靠历史实体互相引用无法使其变为当前。资格判断不受用户的关系过滤、跳数或种子顺序影响；用于证明资格的关系不会自动追加到返回子图。返回边的端点及证据引用均按同一当前视图校验。
+
+该选项默认为 `False`，Python API 只接受布尔值；返回仍是原 `nodes` / `edges` 结构。过滤只发生在读取时，不删除节点、不改关系 active 状态，也不修改 schema 或默认 `stats` 口径。`stats` 仍基于最近提交的扫描并包括历史语义节点，因此不等于当前视图的节点数。
+
+成员判断在一次查询的 SQLite 读快照中计算一次并复用文件可见性缓存；数据库读取一致不代表整个文件系统在查询期间冻结。首次需要判断语义节点时会检查全库成员关系，尚未据此宣称满足 W4 的两跳耗时验收；W4 整合后还需用真实语料测量。
+
 ## 验收
 
 ```bash
