@@ -4,45 +4,15 @@ from collections import defaultdict
 import json
 
 from .database import active_edges
+from .version_cycles import cyclic_version_edges
 
 
 LOW_CONFIDENCE = 0.5
 
 
 def _cyclic_version_edges(edges):
-    """Count directed version edges that lie in a strongly connected component."""
-    forward, reverse = defaultdict(list), defaultdict(list)
-    for src, dst in edges:
-        forward[src].append(dst)
-        reverse[dst].append(src)
-    visited, order = set(), []
-    for start in forward:
-        if start in visited:
-            continue
-        visited.add(start)
-        stack = [(start, iter(forward[start]))]
-        while stack:
-            node, children = stack[-1]
-            child = next(children, None)
-            if child is None:
-                order.append(node)
-                stack.pop()
-            elif child not in visited:
-                visited.add(child)
-                stack.append((child, iter(forward.get(child, ()))))
-
-    components = {}
-    for start in reversed(order):
-        if start in components:
-            continue
-        components[start] = start
-        stack = [start]
-        while stack:
-            for parent in reverse.get(stack.pop(), ()):
-                if parent not in components:
-                    components[parent] = start
-                    stack.append(parent)
-    return sum(components[src] == components[dst] for src, dst in edges)
+    """Count distinct directed version edges that belong to cycles."""
+    return len(cyclic_version_edges(edges))
 
 
 def _ratio(numerator, denominator):

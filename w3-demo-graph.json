@@ -1,0 +1,441 @@
+{
+  "nodes": [
+    {
+      "id": "c:0001",
+      "type": "file_class",
+      "name": "文档",
+      "props": {}
+    },
+    {
+      "id": "c:0008",
+      "type": "file_class",
+      "name": "其他",
+      "props": {}
+    },
+    {
+      "id": "d:19b25d988469",
+      "type": "directory",
+      "name": "b",
+      "props": {
+        "path": "p/b"
+      }
+    },
+    {
+      "id": "d:3a52ce780950",
+      "type": "directory",
+      "name": ".",
+      "props": {
+        "path": "."
+      }
+    },
+    {
+      "id": "d:516b9783fca5",
+      "type": "directory",
+      "name": "p",
+      "props": {
+        "path": "p"
+      }
+    },
+    {
+      "id": "d:d0941e68da8f",
+      "type": "directory",
+      "name": "other",
+      "props": {
+        "path": "other"
+      }
+    },
+    {
+      "id": "d:ec24fa011a68",
+      "type": "directory",
+      "name": "a",
+      "props": {
+        "path": "p/a"
+      }
+    },
+    {
+      "id": "f:02ab610f42452d70",
+      "type": "file",
+      "name": "reference.txt",
+      "props": {
+        "locations": [
+          {
+            "path": "other/reference.txt",
+            "size": 9,
+            "mtime_ns": 1796882223500684700
+          }
+        ]
+      }
+    },
+    {
+      "id": "f:af764f988057e4e1",
+      "type": "file",
+      "name": "pyproject.toml",
+      "props": {
+        "locations": [
+          {
+            "path": "p/pyproject.toml",
+            "size": 6,
+            "mtime_ns": 1796882223489881400
+          }
+        ]
+      }
+    },
+    {
+      "id": "f:c00dbbc9dadfbe1e",
+      "type": "file",
+      "name": "report_v2.md",
+      "props": {
+        "locations": [
+          {
+            "path": "p/a/report_v2.md",
+            "size": 3,
+            "mtime_ns": 1796882223499177900
+          }
+        ]
+      }
+    },
+    {
+      "id": "f:c2a6b03f190dfb2b",
+      "type": "file",
+      "name": "report_v10.md",
+      "props": {
+        "locations": [
+          {
+            "path": "p/b/report_v10.md",
+            "size": 3,
+            "mtime_ns": 1796882223499683800
+          }
+        ]
+      }
+    },
+    {
+      "id": "p:0f2bcf45",
+      "type": "project",
+      "name": "p",
+      "props": {
+        "root": "p",
+        "uuid": "0f2bcf45-3e0f-51f1-b6c6-df6811350dc7"
+      }
+    },
+    {
+      "id": "w:14ee943e8100",
+      "type": "work",
+      "name": "report",
+      "props": {
+        "scope": "p",
+        "extension": "md",
+        "family_name": "[\"p\", \"report\", \"md\"]"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "src": "d:19b25d988469",
+      "rel": "CONTAINS",
+      "dst": "f:c2a6b03f190dfb2b",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "kind": "filesystem",
+          "refs": [
+            "d:19b25d988469",
+            "f:c2a6b03f190dfb2b"
+          ],
+          "paths": [
+            "p/b/report_v10.md"
+          ]
+        }
+      ]
+    },
+    {
+      "src": "d:3a52ce780950",
+      "rel": "CONTAINS",
+      "dst": "d:516b9783fca5",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "kind": "filesystem",
+          "refs": [
+            "d:3a52ce780950",
+            "d:516b9783fca5"
+          ],
+          "paths": [
+            "p"
+          ]
+        }
+      ]
+    },
+    {
+      "src": "d:3a52ce780950",
+      "rel": "CONTAINS",
+      "dst": "d:d0941e68da8f",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "kind": "filesystem",
+          "refs": [
+            "d:3a52ce780950",
+            "d:d0941e68da8f"
+          ],
+          "paths": [
+            "other"
+          ]
+        }
+      ]
+    },
+    {
+      "src": "d:516b9783fca5",
+      "rel": "CONTAINS",
+      "dst": "d:19b25d988469",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "kind": "filesystem",
+          "refs": [
+            "d:516b9783fca5",
+            "d:19b25d988469"
+          ],
+          "paths": [
+            "p/b"
+          ]
+        }
+      ]
+    },
+    {
+      "src": "d:516b9783fca5",
+      "rel": "CONTAINS",
+      "dst": "d:ec24fa011a68",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "kind": "filesystem",
+          "refs": [
+            "d:516b9783fca5",
+            "d:ec24fa011a68"
+          ],
+          "paths": [
+            "p/a"
+          ]
+        }
+      ]
+    },
+    {
+      "src": "d:516b9783fca5",
+      "rel": "CONTAINS",
+      "dst": "f:af764f988057e4e1",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "kind": "filesystem",
+          "refs": [
+            "d:516b9783fca5",
+            "f:af764f988057e4e1"
+          ],
+          "paths": [
+            "p/pyproject.toml"
+          ]
+        }
+      ]
+    },
+    {
+      "src": "d:d0941e68da8f",
+      "rel": "CONTAINS",
+      "dst": "f:02ab610f42452d70",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "kind": "filesystem",
+          "refs": [
+            "d:d0941e68da8f",
+            "f:02ab610f42452d70"
+          ],
+          "paths": [
+            "other/reference.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "src": "d:ec24fa011a68",
+      "rel": "CONTAINS",
+      "dst": "f:c00dbbc9dadfbe1e",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "kind": "filesystem",
+          "refs": [
+            "d:ec24fa011a68",
+            "f:c00dbbc9dadfbe1e"
+          ],
+          "paths": [
+            "p/a/report_v2.md"
+          ]
+        }
+      ]
+    },
+    {
+      "src": "f:02ab610f42452d70",
+      "rel": "IN_CLASS",
+      "dst": "c:0001",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "kind": "extension",
+          "refs": [
+            "f:02ab610f42452d70",
+            "c:0001"
+          ],
+          "detail": "atlas:w3:v1 {\"extensions\": [\"txt\"]}"
+        }
+      ]
+    },
+    {
+      "src": "f:af764f988057e4e1",
+      "rel": "IN_CLASS",
+      "dst": "c:0008",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "kind": "extension",
+          "refs": [
+            "f:af764f988057e4e1",
+            "c:0008"
+          ],
+          "detail": "atlas:w3:v1 {\"extensions\": [\"toml\"]}"
+        }
+      ]
+    },
+    {
+      "src": "f:af764f988057e4e1",
+      "rel": "IN_PROJECT",
+      "dst": "p:0f2bcf45",
+      "confidence": 0.85,
+      "evidence": [
+        {
+          "kind": "path",
+          "refs": [
+            "f:af764f988057e4e1",
+            "p:0f2bcf45",
+            "f:af764f988057e4e1"
+          ],
+          "detail": "atlas:w3:v1 {\"marker\": \"p/pyproject.toml\", \"marker_id\": \"f:af764f988057e4e1\"}"
+        }
+      ]
+    },
+    {
+      "src": "f:c00dbbc9dadfbe1e",
+      "rel": "IN_CLASS",
+      "dst": "c:0001",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "kind": "extension",
+          "refs": [
+            "f:c00dbbc9dadfbe1e",
+            "c:0001"
+          ],
+          "detail": "atlas:w3:v1 {\"extensions\": [\"md\"]}"
+        }
+      ]
+    },
+    {
+      "src": "f:c00dbbc9dadfbe1e",
+      "rel": "IN_PROJECT",
+      "dst": "p:0f2bcf45",
+      "confidence": 0.85,
+      "evidence": [
+        {
+          "kind": "path",
+          "refs": [
+            "f:c00dbbc9dadfbe1e",
+            "p:0f2bcf45",
+            "f:af764f988057e4e1"
+          ],
+          "detail": "atlas:w3:v1 {\"marker\": \"p/pyproject.toml\", \"marker_id\": \"f:af764f988057e4e1\"}"
+        }
+      ]
+    },
+    {
+      "src": "f:c00dbbc9dadfbe1e",
+      "rel": "IN_WORK",
+      "dst": "w:14ee943e8100",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "kind": "filename",
+          "refs": [
+            "f:c00dbbc9dadfbe1e",
+            "w:14ee943e8100"
+          ],
+          "detail": "atlas:w3:v1 {\"family\": \"report\", \"ranks\": [[2]], \"scope\": \"p\"}"
+        }
+      ]
+    },
+    {
+      "src": "f:c00dbbc9dadfbe1e",
+      "rel": "NEXT_VERSION",
+      "dst": "f:c2a6b03f190dfb2b",
+      "confidence": 0.95,
+      "evidence": [
+        {
+          "kind": "filename",
+          "refs": [
+            "f:c00dbbc9dadfbe1e",
+            "f:c2a6b03f190dfb2b",
+            "w:14ee943e8100"
+          ],
+          "detail": "atlas:w3:v1 {\"newer_path\": \"p/b/report_v10.md\", \"newer_rank\": [10], \"older_path\": \"p/a/report_v2.md\", \"older_rank\": [2], \"work_id\": \"w:14ee943e8100\"}"
+        }
+      ]
+    },
+    {
+      "src": "f:c2a6b03f190dfb2b",
+      "rel": "IN_CLASS",
+      "dst": "c:0001",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "kind": "extension",
+          "refs": [
+            "f:c2a6b03f190dfb2b",
+            "c:0001"
+          ],
+          "detail": "atlas:w3:v1 {\"extensions\": [\"md\"]}"
+        }
+      ]
+    },
+    {
+      "src": "f:c2a6b03f190dfb2b",
+      "rel": "IN_PROJECT",
+      "dst": "p:0f2bcf45",
+      "confidence": 0.85,
+      "evidence": [
+        {
+          "kind": "path",
+          "refs": [
+            "f:c2a6b03f190dfb2b",
+            "p:0f2bcf45",
+            "f:af764f988057e4e1"
+          ],
+          "detail": "atlas:w3:v1 {\"marker\": \"p/pyproject.toml\", \"marker_id\": \"f:af764f988057e4e1\"}"
+        }
+      ]
+    },
+    {
+      "src": "f:c2a6b03f190dfb2b",
+      "rel": "IN_WORK",
+      "dst": "w:14ee943e8100",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "kind": "filename",
+          "refs": [
+            "f:c2a6b03f190dfb2b",
+            "w:14ee943e8100"
+          ],
+          "detail": "atlas:w3:v1 {\"family\": \"report\", \"ranks\": [[10]], \"scope\": \"p\"}"
+        }
+      ]
+    }
+  ]
+}

@@ -11,6 +11,19 @@ from .contract import RELATIONS, json_text, valid_id
 from .query import Query, live_location, location_props, location_signature
 from .scope import DEFAULT_EXCLUDES, Scope, ScopeError
 from .stats import graph_stats
+from .version_cycles import cyclic_version_edges
+
+
+class StaleGenerationError(ValueError):
+    """A graph proposal was derived from a superseded scan snapshot."""
+
+    def __init__(self, expected_generation, actual_generation):
+        self.expected_generation = expected_generation
+        self.actual_generation = actual_generation
+        super().__init__(
+            f"index generation changed from {expected_generation} to {actual_generation}; "
+            "run atlas build again"
+        )
 
 
 class GraphStore:
@@ -97,12 +110,23 @@ class GraphStore:
     def iter_files(self):
         """Yield active, scope-checked records for W3. One record per path."""
         with self._transaction() as db, self.scope.open_root() as root_fd:
-            for row in db.execute(
-                """SELECT l.*,f.digest FROM locations l JOIN files f ON f.id=l.file_id
-                   WHERE l.active=1 ORDER BY l.path"""
-            ):
-                if live_location(self.scope, root_fd, row):
-                    yield {"file_id": row["file_id"], **location_props(row)}
+            yield from self._iter_files(db, root_fd)
+
+    def file_snapshot(self):
+        """Materialize records and their scan generation in one read snapshot."""
+        with self._transaction() as db:
+            generation = db.execute("SELECT generation FROM config").fetchone()[0]
+            with self.scope.open_root() as root_fd:
+                files = list(self._iter_files(db, root_fd))
+        return {"generation": generation, "files": files}
+
+    def _iter_files(self, db, root_fd):
+        for row in db.execute(
+            """SELECT l.*,f.digest FROM locations l JOIN files f ON f.id=l.file_id
+               WHERE l.active=1 ORDER BY l.path"""
+        ):
+            if live_location(self.scope, root_fd, row):
+                yield {"file_id": row["file_id"], **location_props(row)}
 
     def open_file(self, relative_path):
         """Return a binary stream for an indexed file. The caller closes it."""
@@ -121,18 +145,80 @@ class GraphStore:
             except OSError as error:
                 raise ScopeError("indexed path is unavailable or has changed") from error
 
-    def apply_graph(self, *, nodes=(), edges=(), invalidate=()):
-        """Atomically upsert W3 nodes and edges and invalidate specified old edges."""
+    def apply_graph(self, *, nodes=(), edges=(), invalidate=(), replace_evidence_prefix=None,
+                    expected_generation=None):
+        """Atomically upsert graph data; producer replacements also defer cycles.
+
+        With replace_evidence_prefix, return the number of uniquely written,
+        retained edges and version-conflict candidates. Other-source edges keep
+        priority. Ordinary manual writes retain their existing None return and
+        are not automatically rewritten or corrected. When expected_generation
+        is supplied, reject stale scan output before modifying any graph data.
+        """
+        if expected_generation is not None and (
+            type(expected_generation) is not int or expected_generation < 0
+        ):
+            raise ValueError("expected_generation must be a nonnegative integer")
+        result = None
         with self._transaction(write=True) as db:
+            if expected_generation is not None:
+                actual = db.execute("SELECT generation FROM config").fetchone()[0]
+                if actual != expected_generation:
+                    raise StaleGenerationError(expected_generation, actual)
+            if replace_evidence_prefix is not None:
+                if not isinstance(replace_evidence_prefix, str) or not replace_evidence_prefix.strip():
+                    raise ValueError("replacement evidence prefix must be nonempty")
+                db.execute(
+                    """UPDATE edges SET active=0
+                       WHERE active=1 AND substr(json_extract(evidence, '$[0].detail'), 1, ?) = ?""",
+                    (len(replace_evidence_prefix), replace_evidence_prefix),
+                )
             for node in nodes:
                 self._write_node(db, node)
             for src, rel, dst in invalidate:
                 if rel not in RELATIONS or rel == "CONTAINS":
                     raise ValueError("only semantic edges can be invalidated")
                 db.execute("UPDATE edges SET active=0 WHERE src=? AND rel=? AND dst=?", (src, rel, dst))
-            types = {}
+            types, written = {}, {}
             for edge in edges:
-                self._write_edge(db, types, edge)
+                if self._write_edge(db, types, edge, replace_evidence_prefix):
+                    written[(edge["src"], edge["rel"], edge["dst"])] = edge
+            if replace_evidence_prefix is not None:
+                candidates = self._defer_version_cycles(db, written)
+                result = {"edges": len(written) - len(candidates), "candidates": candidates}
+        return result
+
+    @staticmethod
+    def _defer_version_cycles(db, written):
+        proposed = {key: edge for key, edge in written.items() if key[1] == "NEXT_VERSION"}
+        if not proposed:
+            return []
+        # Use the same latest-scan endpoint/evidence visibility as graph_stats.
+        # Historical relations with unavailable evidence must not suppress a
+        # currently supported inference. This is not a fresh filesystem scan.
+        active = {row[0] for row in db.execute(
+            """SELECT id FROM directories WHERE active=1
+               UNION SELECT file_id FROM locations WHERE active=1
+               UNION SELECT id FROM nodes WHERE type NOT IN ('file','directory')"""
+        )}
+        pairs = []
+        for edge in database.active_edges(db):
+            if edge["rel"] != "NEXT_VERSION":
+                continue
+            evidence = json.loads(edge["evidence"])
+            if all(ref in active for item in evidence for ref in item["refs"]):
+                pairs.append((edge["src"], edge["dst"]))
+        cyclic = cyclic_version_edges(pairs)
+        candidates = []
+        # Decide for the whole batch, rather than selecting an arbitrary order
+        # of competing inferences. Only this transaction's successful writes
+        # may be withdrawn; protected/manual relations are never changed here.
+        for key, edge in sorted(proposed.items()):
+            if (key[0], key[2]) in cyclic:
+                db.execute("UPDATE edges SET active=0 WHERE src=? AND rel=? AND dst=?", key)
+                candidates.append({"type": "version_conflict", "reason": "directed_cycle",
+                                   "edge": edge})
+        return candidates
 
     @staticmethod
     def _write_node(db, node):
@@ -149,7 +235,7 @@ class GraphStore:
         )
 
     @staticmethod
-    def _write_edge(db, types, edge):
+    def _write_edge(db, types, edge, evidence_prefix=None):
         src, rel, dst = edge["src"], edge["rel"], edge["dst"]
         confidence, evidence = edge["confidence"], edge["evidence"]
         if rel not in RELATIONS or rel == "CONTAINS" or src == dst:
@@ -181,15 +267,22 @@ class GraphStore:
                 raise ValueError(f"invalid evidence for {rel}")
             for ref in item["refs"]:
                 node_type(ref)
-        db.execute(
+        if evidence_prefix is not None and not evidence[0].get("detail", "").startswith(evidence_prefix):
+            raise ValueError("replacement edge is missing the producer evidence prefix")
+        changed = db.execute(
             """INSERT INTO edges(src,rel,dst,confidence,evidence) VALUES (?,?,?,?,?)
                ON CONFLICT(src,rel,dst) DO UPDATE SET confidence=excluded.confidence,
-                   evidence=excluded.evidence, active=1""",
-            (src, rel, dst, float(confidence), json_text(evidence)),
+                   evidence=excluded.evidence, active=1
+               WHERE ? IS NULL OR substr(json_extract(edges.evidence, '$[0].detail'), 1, ?) = ?""",
+            (src, rel, dst, float(confidence), json_text(evidence), evidence_prefix,
+             len(evidence_prefix or ""), evidence_prefix),
         )
+        return changed.rowcount == 1
 
-    def query(self, seeds, rel_types=None, hops=1):
-        """Return the visible subgraph traversed in at most the requested hops."""
+    def query(self, seeds, rel_types=None, hops=1, *, current_only=False):
+        """Return a scope-checked subgraph, optionally hiding unsupported entities."""
+        if type(current_only) is not bool:
+            raise ValueError("current_only must be a boolean")
         if isinstance(seeds, str) or isinstance(rel_types, str):
             raise ValueError("seeds and rel_types must be collections of strings")
         seeds = tuple(seeds)
@@ -202,7 +295,15 @@ class GraphStore:
         if type(hops) is not int or hops < 0:
             raise ValueError("hops must be a nonnegative integer")
         with self._transaction() as db, self.scope.open_root() as root_fd:
-            return Query(db, self.scope, root_fd).traverse(seeds, rel_types, hops)
+            return Query(db, self.scope, root_fd, current_only=current_only).traverse(seeds, rel_types, hops)
+
+    def export(self, *, current_only=False):
+        """Export visible data; current_only requires live members for semantic groups."""
+        if type(current_only) is not bool:
+            raise ValueError("current_only must be a boolean")
+        with self._transaction() as db, self.scope.open_root() as root_fd:
+            seeds = (row["id"] for row in db.execute("SELECT id FROM nodes ORDER BY id"))
+            return Query(db, self.scope, root_fd, current_only=current_only).traverse(seeds, None, 1)
 
     def stats(self):
         with self._transaction() as db:
