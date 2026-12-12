@@ -52,12 +52,12 @@ Python 接口：`GraphStore(db_path).read_text(relative_path, *, max_bytes=4096,
 | `characters_returned` | 实际返回的 Unicode 字符数；不是 token 数 |
 | `max_bytes` / `max_chars` | 本次请求采用的上限 |
 | `truncated` / `truncation_reasons` | 成功预览是否截断；原因是 `byte_limit`、`character_limit`，或两者 |
-| `content_scope` | 固定为 `file_prefix`，只读取文件开头，未验证或返回全文 |
+| `content_scope` | 固定为 `file_prefix`，从开头读取；预算内的小文件可完整返回，不验证未读取的部分 |
 | `tokens` / `token_count_method` / `ms` | 暂为 `null` / `not_measured`，以及函数内部耗时 |
 
 `max_bytes` 必须是 1–65,536 的整数，`max_chars` 必须是 1–16,000 的整数，Python 布尔值不作为整数接受。源文件读取使用无缓冲的限量调用，不为判断截断多读一个字节，也不触发全文件哈希；系统缓存和磁盘块大小不计入应用层字节预算。内存中仅保留受限前缀。截断位置落在多字节字符中间时不返回半个字符；真实 EOF 处存在不完整字符则返回编码错误。字符上限按 Unicode 码点计，保留原换行；UTF-8 BOM 不进入正文。空文本文件是成功结果。
 
-PDF、Office、图片、压缩包等不作文本提取。未支持的扩展名、已识别的二进制文件头或非文本控制字符返回 `unsupported_format`；UTF-16/UTF-32、无效 UTF-8 等返回 `unsupported_encoding`。错误结果是 `hits=[]`，另有 `error.code/message`，不附带部分正文，CLI 输出 JSON 并以 1 退出。格式和编码识别只检查实际读取的前缀；错误结果的 `truncated=false` 不表示全文已读取或可解码。
+PDF、Office、图片、压缩包等不作文本提取。未支持的扩展名、已识别的二进制文件头或非文本控制字符返回 `unsupported_format`；识别到 UTF-16/UTF-32 BOM 或无效 UTF-8 时返回 `unsupported_encoding`。错误结果是 `hits=[]`，另有 `error.code/message`，不附带部分正文，CLI 输出 JSON 并以 1 退出。格式和编码识别只检查实际读取的前缀；错误结果的 `truncated=false` 不表示全文已读取或可解码。
 
 ### 授权与新鲜度
 
