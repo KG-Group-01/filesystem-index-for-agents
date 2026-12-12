@@ -8,6 +8,7 @@ import random
 from zipfile import ZipFile
 
 from .relations import build_graph
+from .version_cycles import cyclic_version_edges
 
 
 def synthetic(seed, project_count):
@@ -64,11 +65,8 @@ def evaluate(graph, projects, versions):
     reversed_count = len(predicted_versions & reversed_truth)
     evidence_count = sum(bool(e["evidence"]) for e in edges)
     by_file = Counter(e["src"] for e in edges if e["rel"] == "IN_WORK")
-    conflict_count = sum(
-        (e["rel"] == "NEXT_VERSION" and (e["dst"], e["src"]) in predicted_versions)
-        or (e["rel"] == "IN_WORK" and by_file[e["src"]] > 1)
-        for e in edges
-    )
+    conflict_count = len(cyclic_version_edges(predicted_versions))
+    conflict_count += sum(count for count in by_file.values() if count > 1)
     return {
         "version_chain_direction_acc": ratio(correct, correct + reversed_count),
         "version_chain_recall": ratio(correct, len(versions)),

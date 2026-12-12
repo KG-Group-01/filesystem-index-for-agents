@@ -10,6 +10,7 @@ from .contract import RELATIONS, json_text, valid_id
 from .query import Query, live_location, location_props, location_signature
 from .scope import DEFAULT_EXCLUDES, Scope, ScopeError
 from .stats import graph_stats
+from .version_cycles import cyclic_version_edges
 
 
 class GraphStore:
@@ -106,7 +107,14 @@ class GraphStore:
                 raise ScopeError("indexed path is unavailable or has changed") from error
 
     def apply_graph(self, *, nodes=(), edges=(), invalidate=(), replace_evidence_prefix=None):
-        """Atomically upsert W3 nodes and edges and invalidate specified old edges."""
+        """Atomically upsert graph data; producer replacements also defer cycles.
+
+        With replace_evidence_prefix, return the number of uniquely written,
+        retained edges and version-conflict candidates. Other-source edges keep
+        priority. Ordinary manual writes retain their existing None return and
+        are not automatically rewritten or corrected.
+        """
+        result = None
         with self._transaction(write=True) as db:
             if replace_evidence_prefix is not None:
                 if not isinstance(replace_evidence_prefix, str) or not replace_evidence_prefix.strip():
@@ -122,9 +130,46 @@ class GraphStore:
                 if rel not in RELATIONS or rel == "CONTAINS":
                     raise ValueError("only semantic edges can be invalidated")
                 db.execute("UPDATE edges SET active=0 WHERE src=? AND rel=? AND dst=?", (src, rel, dst))
-            types = {}
+            types, written = {}, {}
             for edge in edges:
-                self._write_edge(db, types, edge, replace_evidence_prefix)
+                if self._write_edge(db, types, edge, replace_evidence_prefix):
+                    written[(edge["src"], edge["rel"], edge["dst"])] = edge
+            if replace_evidence_prefix is not None:
+                candidates = self._defer_version_cycles(db, written)
+                result = {"edges": len(written) - len(candidates), "candidates": candidates}
+        return result
+
+    @staticmethod
+    def _defer_version_cycles(db, written):
+        proposed = {key: edge for key, edge in written.items() if key[1] == "NEXT_VERSION"}
+        if not proposed:
+            return []
+        # Use the same latest-scan endpoint/evidence visibility as graph_stats.
+        # Historical relations with unavailable evidence must not suppress a
+        # currently supported inference. This is not a fresh filesystem scan.
+        active = {row[0] for row in db.execute(
+            """SELECT id FROM directories WHERE active=1
+               UNION SELECT file_id FROM locations WHERE active=1
+               UNION SELECT id FROM nodes WHERE type NOT IN ('file','directory')"""
+        )}
+        pairs = []
+        for edge in database.active_edges(db):
+            if edge["rel"] != "NEXT_VERSION":
+                continue
+            evidence = json.loads(edge["evidence"])
+            if all(ref in active for item in evidence for ref in item["refs"]):
+                pairs.append((edge["src"], edge["dst"]))
+        cyclic = cyclic_version_edges(pairs)
+        candidates = []
+        # Decide for the whole batch, rather than selecting an arbitrary order
+        # of competing inferences. Only this transaction's successful writes
+        # may be withdrawn; protected/manual relations are never changed here.
+        for key, edge in sorted(proposed.items()):
+            if (key[0], key[2]) in cyclic:
+                db.execute("UPDATE edges SET active=0 WHERE src=? AND rel=? AND dst=?", key)
+                candidates.append({"type": "version_conflict", "reason": "directed_cycle",
+                                   "edge": edge})
+        return candidates
 
     @staticmethod
     def _write_node(db, node):
@@ -175,7 +220,7 @@ class GraphStore:
                 node_type(ref)
         if evidence_prefix is not None and not evidence[0].get("detail", "").startswith(evidence_prefix):
             raise ValueError("replacement edge is missing the producer evidence prefix")
-        db.execute(
+        changed = db.execute(
             """INSERT INTO edges(src,rel,dst,confidence,evidence) VALUES (?,?,?,?,?)
                ON CONFLICT(src,rel,dst) DO UPDATE SET confidence=excluded.confidence,
                    evidence=excluded.evidence, active=1
@@ -183,6 +228,7 @@ class GraphStore:
             (src, rel, dst, float(confidence), json_text(evidence), evidence_prefix,
              len(evidence_prefix or ""), evidence_prefix),
         )
+        return changed.rowcount == 1
 
     def query(self, seeds, rel_types=None, hops=1):
         """Return the visible subgraph traversed in at most the requested hops."""
