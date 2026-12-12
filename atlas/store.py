@@ -13,6 +13,7 @@ from .query import Query, live_location, location_props, location_signature
 from .scope import DEFAULT_EXCLUDES, Scope, ScopeError, file_identity, inspect_root
 from .search import rank_files
 from .reader import read_prefix, validate_limits
+from .retrieval import retrieve, validate_request
 from .stats import graph_stats
 from .version_cycles import cyclic_version_edges
 
@@ -194,6 +195,29 @@ class GraphStore:
             "aliases_truncated": omitted_aliases > 0 or truncated,
             "limit": limit, "max_checks": max_checks,
         }}
+
+    def search_graph(self, query, *, limit=10, seed_limit=5, hops=2,
+                     rel_types=None, max_edges=1000, max_checks=200):
+        """Rank filename/path seeds together with their verified graph neighbors."""
+        request = validate_request(query=query, limit=limit, seed_limit=seed_limit,
+                                   hops=hops, rel_types=rel_types,
+                                   max_edges=max_edges, max_checks=max_checks)
+        return self._retrieve(request)
+
+    def expand_files(self, seeds, *, limit=10, hops=2, rel_types=None,
+                     max_edges=1000, max_checks=200):
+        """Expand at most two hops from indexed file IDs with bounded checks."""
+        request = validate_request(seeds=seeds, limit=limit, hops=hops,
+                                   rel_types=rel_types, max_edges=max_edges,
+                                   max_checks=max_checks)
+        return self._retrieve(request)
+
+    def _retrieve(self, request):
+        started = perf_counter()
+        with self._transaction() as db, self.scope.open_root() as root_fd:
+            result = retrieve(db, self.scope, root_fd, **request)
+        result["meta"]["ms"] = round((perf_counter() - started) * 1000, 3)
+        return result
 
     def iter_files(self):
         """Yield active, scope-checked records for W3. One record per path."""

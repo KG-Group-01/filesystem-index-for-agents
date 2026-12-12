@@ -24,6 +24,22 @@ def _parser():
     locate.add_argument("--limit", type=int, default=10, help="maximum distinct file contents (1-50)")
     locate.add_argument("--max-checks", type=int, default=200, help="maximum live path checks (1-5000)")
     locate.add_argument("text", nargs="+", help="filename, partial path, or whitespace-separated keywords")
+    for name, help_text in (
+        ("search", "combine filename/path seeds with bounded graph retrieval"),
+        ("expand", "expand verified relationships from indexed file IDs"),
+    ):
+        command = commands.add_parser(name, help=help_text)
+        command.add_argument("--db", required=True)
+        command.add_argument("--limit", type=int, default=10, help="maximum distinct file results (1-50)")
+        command.add_argument("--hops", type=int, default=2, help="maximum graph distance (0-2)")
+        command.add_argument("--rel", action="append", choices=("NEXT_VERSION", "IN_WORK", "IN_PROJECT", "IN_CLASS"))
+        command.add_argument("--max-edges", type=int, default=1000, help="shared graph/proof edge budget (1-5000)")
+        command.add_argument("--max-checks", type=int, default=200, help="filesystem verification budget (1-5000)")
+        if name == "search":
+            command.add_argument("--seed-limit", type=int, default=5, help="maximum distinct search seeds (1-10)")
+            command.add_argument("text", nargs="+", help="filename or relative-path keywords")
+        else:
+            command.add_argument("seeds", nargs="+", help="file IDs returned by locate")
     read = commands.add_parser("read", help="read a bounded UTF-8 preview of an indexed path")
     read.add_argument("--db", required=True)
     read.add_argument("--max-bytes", type=int, default=4096, help="source-byte budget (1-65536)")
@@ -61,6 +77,12 @@ def main(argv=None):
             result = GraphStore(args.db).stats()
         elif args.command == "locate":
             result = GraphStore(args.db).search_files(" ".join(args.text), args.limit, args.max_checks)
+        elif args.command in ("search", "expand"):
+            store = GraphStore(args.db)
+            options = dict(limit=args.limit, hops=args.hops, rel_types=args.rel,
+                           max_edges=args.max_edges, max_checks=args.max_checks)
+            result = (store.search_graph(" ".join(args.text), seed_limit=args.seed_limit, **options)
+                      if args.command == "search" else store.expand_files(args.seeds, **options))
         elif args.command == "read":
             result = GraphStore(args.db).read_text(args.path, max_bytes=args.max_bytes,
                                                   max_chars=args.max_chars, expected_file_id=args.file_id)
@@ -83,5 +105,5 @@ def main(argv=None):
         print(f"atlas: {error}", file=sys.stderr)
         return 1
     # A text preview can contain characters absent from a Windows pipe's codec.
-    print(json.dumps(result, ensure_ascii=args.command == "read", indent=2))
+    print(json.dumps(result, ensure_ascii=args.command in ("read", "search", "expand"), indent=2))
     return 1 if args.command == "read" and "error" in result else 0
