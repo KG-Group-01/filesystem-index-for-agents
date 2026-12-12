@@ -166,25 +166,41 @@ def build_graph(files, project_roots=None):
     for key, members in sorted(versions.items()):
         # File identity can be shared by aliases. Only singleton ranks may order files.
         by_rank, ranks_by_file = defaultdict(dict), defaultdict(set)
+        observations = defaultdict(list)
         for rank, file_id, path in members:
             by_rank[rank].setdefault(file_id, path)
             ranks_by_file[file_id].add(rank)
-        if len(set(ranks_by_file) - ambiguous_files) < 2:
-            continue
+            observations[rank].append({"rank": rank, "file_id": file_id, "path": path})
         scope, name, suffix = key
         family_name = json.dumps(key, ensure_ascii=False)
-        work_node = work_id(family_name)
+        eligible = set(ranks_by_file) - ambiguous_files
+        work_node = work_id(family_name) if len(eligible) >= 2 else None
+        # Preserve ambiguity even when there are too few distinct contents to
+        # establish a work. Each candidate contains all aliases at its own rank;
+        # family metadata links the ranks without duplicating all observations.
+        for rank, matching in sorted(by_rank.items()):
+            reasons = []
+            if len(matching) > 1:
+                reasons.append("multiple_contents_at_rank")
+            if any(len(ranks_by_file[file_id]) > 1 for file_id in matching):
+                reasons.append("content_at_multiple_ranks")
+            if reasons:
+                candidates.append({
+                    "type": "version_order", "work_id": work_node,
+                    "family": {"scope": scope, "name": name, "extension": suffix},
+                    "rank": rank, "file_ids": sorted(matching), "reasons": reasons,
+                    "observations": sorted(observations[rank],
+                                           key=lambda item: (item["file_id"], item["path"])),
+                })
+        if work_node is None:
+            continue
         node(work_node, "work", name, {
             "scope": scope, "extension": suffix, "family_name": family_name,
         })
-        for file_id in sorted(set(ranks_by_file) - ambiguous_files):
+        for file_id in sorted(eligible):
             file_ranks = sorted(ranks_by_file[file_id])
             write_edge(edges, types, file_id, "IN_WORK", work_node, 0.90,
                        {"family": name, "scope": scope, "ranks": file_ranks})
-        for rank, matching in sorted(by_rank.items()):
-            if len(matching) != 1 or any(len(ranks_by_file[f]) != 1 for f in matching):
-                candidates.append({"type": "version_order", "work_id": work_node,
-                                   "rank": rank, "file_ids": sorted(matching)})
         for left, right in zip(sorted(by_rank), sorted(by_rank)[1:]):
             older, newer = by_rank[left], by_rank[right]
             if len(older) != 1 or len(newer) != 1:
