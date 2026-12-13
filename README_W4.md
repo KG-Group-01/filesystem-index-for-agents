@@ -111,7 +111,7 @@ python -m atlas search --db /path/to/atlas.sqlite --seed-limit 1 --hops 2 "报�
 
 词法阶段按路径顺序最多读取 50,000 条活跃位置元数据，超过时标记 `metadata_budget`；不会把这个前缀内的排名当作整个索引的完整排名。单边证据上限 16 KiB、一次请求累计证据上限 256 KiB；超过预算的证据整体跳过并标不完整，不通过删减引用伪造完整验证。图扩展没有采用全库导出或全库成员新鲜度闭包；按索引稳定取候选，避免大型文件类触发全组置信度排序。
 
-这些是查询工作量边界，不是操作系统 I/O 的实时截止承诺。两跳 <500ms 仍需按正式验收环境测量，不能仅由预算参数推出。`tokens` 仍为 `null`，工具封装见下文；MCP 传输服务已提供，统一 token 预算与查询日志仍在后续任务中。
+这些是查询工作量边界，不是操作系统 I/O 的实时截止承诺。两跳 <500ms 仍需按正式验收环境测量，不能仅由预算参数推出。底层检索 API 的 `tokens` 仍为 `null`；通过 `atlas serve` 调用时，会按下文 T10 进行实际分词、预算裁剪与日志记录。
 
 ## 七个工具的统一接口（T08）
 
@@ -156,7 +156,7 @@ if data["hits"]:
 
 明确删除或越界的文件不会作为有效命中；遇到临时 I/O 错误或无法检查的权限状态，则返回 `resource_unavailable` 不完整标记。没有核实额外结果时 `has_more=null`，不能把资源故障解释为不存在文件。`locate` 另记录 `unavailable_locations`，与已确认失效的 `stale_locations` 分开。
 
-目前 `tokens=null,token_count_method=not_measured`；七接口与实际 MCP 客户端发现/调用已完成，≤2k token、`query_log` 和正式性能验收留在 T10–T11。
+直接调用这个底层 ToolRegistry 时仍为 `tokens=null,token_count_method=not_measured`。实际 MCP 服务通过 MeteredRegistry 强制计量，不能从客户端参数关闭预算或日志；正式性能验收仍待 T11。
 
 
 ## MCP stdio 服务（T09）
@@ -170,7 +170,7 @@ atlas serve --db /absolute/path/to/atlas.sqlite
 python -m atlas serve --db /absolute/path/to/atlas.sqlite
 ```
 
-服务通过标准输入/输出通信，由 MCP 客户端作为子进程启动；不监听网络端口。它只读取指定索引和原来登记的授权目录，不自动 scan/build，不接受客户端更换根目录或数据库路径。基础索引、CLI 与 ToolRegistry 仍可在未安装 MCP 额外依赖时运行；此时 serve 会向 stderr 提示安装方式并以非零状态退出。
+服务通过标准输入/输出通信，由 MCP 客户端作为子进程启动；不监听网络端口。它只读取指定索引和原来登记的授权目录，并在独立 SQLite 日志中记录使用指标；不自动 scan/build，不接受客户端更换根目录或数据库路径。基础索引、CLI 与 ToolRegistry 仍可在未安装 MCP 额外依赖时运行；此时 serve 会向 stderr 提示安装方式并以非零状态退出。
 
 下面是支持 `mcpServers` 配置格式的客户端示例。`command` 应指向安装了此项目和 MCP 依赖的 Python；安装后不要求客户端工作目录位于仓库中。
 
@@ -195,8 +195,38 @@ python -m atlas serve --db /absolute/path/to/atlas.sqlite
 
 测试包含真实 stdio 子进程的传统握手、七工具调用、中文/emoji 路径及换行正文、错误恢复、授权拒绝和 EOF 退出。另用官方 SDK 客户端从工作树外运行安装后的 atlas 入口，核对新/旧协议的发现与实际语料调用。此处没有配置用户的全局客户端设置或自动启动长期后台服务。
 
-T09 完成可接入的服务，不替代 T10 的上下文与查询计量：当前 `tokens=null`，尚未落实 ≤2k token 或 `query_log`。正式性能验收仍在 T11；真实版本链仍需先确认候选。
+服务现已接入下文 T10 的上下文预算与查询计量。正式性能验收仍在 T11；真实版本链仍需先确认候选。
 
+
+## 上下文预算与查询日志（T10）
+
+`atlas serve` 默认使用固定版 `tiktoken==0.14.0` 的 `o200k_base`，每次七工具结果合计最多 2,000 token。支持服务启动时指定 `--token-encoding cl100k_base` 和 `--token-limit 512..2000`。小组尚未冻结 W5 的目标模型，这是一项明确、可复现的分词口径，不是所有模型通用的计费数字。分词器参见 [tiktoken](https://github.com/openai/tiktoken)。
+
+计量对象是 **`content` 全部文本 token 数，加上 `structuredContent` 的 canonical JSON token 数**。当前两份内容完全相同，因此会计两份；不会因为结构化与文本并存而漏掉一份。canonical JSON 使用 `ensure_ascii=False,sort_keys=True,separators=(",", ":"),allow_nan=False`。采用 `encode_ordinary`，文件里的特殊 token 字面量也作为普通数据。最终 `meta.tokens` 包含自身字段的开销并经重新分词校验；`token_encoding/token_limit/token_count_method/tokens_scope` 可供复核。
+
+此预算不包含 JSON-RPC/SDK 的外层字段、工具声明、宿主附加提示、历史对话或模型输出；宿主只注入一份时成本会更低，自行改写/转义时须重新计量。它也不限制多次调用累计的会话上下文。W5 应记录真实模型与宿主的总输入消耗，不能直接将本日志当成模型账单。
+
+超过预算时保留排名靠前的完整命中；路径、文件 ID、方向、证据链不会被切断。`read` 可以缩短 Unicode 正文前缀，`characters_returned/bytes_returned` 对应最终正文，`bytes_read` 仍表示实际读取的源字节。裁剪后 `status=incomplete,truncated=true`，追加 `token_budget`；确实省略了命中或正文时 `has_more=true`。即使所有结果都放不下，也不能把该空列表解释为无证据。最低预算可能省略全部证据链；极端情况下会精简诊断元数据并标记 `metadata_compacted`。错误仍保留 `error.code/isError`，错误消息的裁短另作标记。
+
+日志默认在索引旁的 `<索引名去后缀>.query-log.sqlite`，可用 `--query-log` 指定。日志必须在语料目录外，不能覆盖索引或其 SQLite 伴随文件，也不能复用无关数据库。每条已执行的七工具调用（含业务参数错误、空结果）提交一行：
+
+```sql
+SELECT ts, tool, tokens, ms, encoding, status FROM query_log ORDER BY rowid;
+```
+
+`ts` 是 UTC ISO8601 写入时间。`tokens/encoding/status/ms` 与返回中的指标一致；`ms_scope=tool_execution` 表示参数校验与工具执行时间，延续 T08 的口径，**不含分词裁剪、日志写入、排队和传输**。T11 将单独测量客户端端到端时间。日志不保存查询词、参数、文件路径、正文或凭据。新进程继续追加，多个连接的提交通过 SQLite 事务串行化。
+
+启动时日志不可用会报错退出；运行中日志写入失败返回 `query_log_unavailable` 和 `query_log=failed`，不伪装成成功或声称已记账。正常返回标记 `query_log=recorded`。JSON-RPC 错误、未知工具和握手/ping 不属于七工具结果，不写日志。取消请求可能在工作已经开始后发生，已执行并记账的调用不一定交付到客户端；该日志是执行记录，不是交付或计费审计。
+
+首次使用编码需要从官方地址下载词表。可安装后预热，之后使用同一缓存离线运行；更换服务账户或 `TIKTOKEN_CACHE_DIR` 时需准备对应缓存。词表下载只获取固定编码数据，不发送语料内容。
+
+```bash
+python -m pip install -e ".[mcp]"
+python -c "import tiktoken; tiktoken.get_encoding('o200k_base'); tiktoken.get_encoding('cl100k_base')"
+atlas serve --db /path/to/atlas.sqlite --token-limit 2000 --query-log /path/to/query-log.sqlite
+```
+
+基础索引与旧 CLI 仍不依赖分词器，也不默认产生日志。需要与服务同样行为的 Python 调用，可组合 `TokenBudget`、`QueryLog` 与 `MeteredRegistry`；直接使用 `ToolRegistry` 是未计量的底层接口。
 
 ## 验证
 
@@ -206,4 +236,4 @@ T09 完成可接入的服务，不替代 T10 的上下文与查询计量：当�
 
 本阶段基于 main 的 W2/W3 修复继续开发：保留原子建库、扫描代次保护、版本歧义/环处理及 `query/export --current-only`。Windows 使用原生句柄访问，POSIX 使用目录描述符；完整文件身份通过 SQLite INTEGER/BLOB 无损保存，schema 版本仍为 1。
 
-真实语料、索引、导出图和含实际路径的本地验证报告不提交到 Git。此分支仍是阶段成果，已提供七个工具与 `atlas serve`，实际 token 预算、查询日志及正式性能验收尚待完成。
+真实语料、索引、导出图和含实际路径的本地验证报告不提交到 Git。此分支仍是阶段成果，已提供七个工具与 `atlas serve`，实际 token 预算与查询日志已接入；正式性能验收尚待完成。

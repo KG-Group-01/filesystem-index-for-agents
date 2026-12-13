@@ -15,6 +15,9 @@ def _parser():
     commands = parser.add_subparsers(dest="command", required=True)
     serve = commands.add_parser("serve", help="serve seven read-only MCP tools over stdio")
     serve.add_argument("--db", required=True, help="existing SQLite index; never scans or rebuilds")
+    serve.add_argument("--token-encoding", choices=("o200k_base", "cl100k_base"), default="o200k_base")
+    serve.add_argument("--token-limit", type=int, default=2000, help="combined result-copy token budget (512-2000)")
+    serve.add_argument("--query-log", type=Path, help="SQLite metrics log outside the corpus; defaults beside the index")
     scan = commands.add_parser("scan", help="build or update an index")
     scan.add_argument("--db", required=True, help="SQLite file outside the scan root")
     scan.add_argument("--root", help="authorized directory, required for the first scan")
@@ -72,7 +75,8 @@ def main(argv=None):
         except ImportError:
             print('atlas serve: install MCP support with python -m pip install ".[mcp]"', file=sys.stderr)
             return 2
-        return serve(args.db)
+        return serve(args.db, token_encoding=args.token_encoding,
+                     token_limit=args.token_limit, query_log_path=args.query_log)
     if args.command == "scan" and args.exclude and not args.root:
         parser.error("--exclude requires --root")
     try:

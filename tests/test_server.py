@@ -1,6 +1,10 @@
 """Black-box MCP stdio tests. Every request crosses a real subprocess pipe."""
 
 import asyncio
+from contextlib import closing
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+import sqlite3
 from functools import wraps
 from importlib.util import find_spec
 import json
@@ -8,12 +12,14 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import atlas
 from atlas.store import GraphStore
 
-HAS_MCP = find_spec("mcp") is not None
+HAS_MCP = find_spec("mcp") is not None and find_spec("tiktoken") is not None
 if HAS_MCP:
+    import tiktoken
     from jsonschema import Draft202012Validator
     from mcp import Client, StdioServerParameters
 
@@ -95,8 +101,8 @@ class StdioServerTests(unittest.IsolatedAsyncioTestCase):
                 return message
             self.assertTrue(message.get("method", "").startswith("notifications/"))
 
-    async def initialize(self):
-        await self.start("--db", str(self.db))
+    async def initialize(self, *extra):
+        await self.start("--db", str(self.db), *extra)
         reply = await self.request("initialize", {"protocolVersion": PROTOCOL_VERSION, "capabilities": {},
                                   "clientInfo": {"name": "atlas-stdio-test", "version": "1.0"}})
         init = reply["result"]
@@ -115,6 +121,11 @@ class StdioServerTests(unittest.IsolatedAsyncioTestCase):
         payload = result["structuredContent"]
         self.assertEqual(json.loads(text["text"]), payload)
         self.assertEqual(payload["meta"]["tool"], name)
+        encoder = tiktoken.get_encoding(payload["meta"]["token_encoding"])
+        canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        tokens = len(encoder.encode_ordinary(text["text"])) + len(encoder.encode_ordinary(canonical))
+        self.assertEqual(tokens, payload["meta"]["tokens"])
+        self.assertLessEqual(tokens, payload["meta"]["token_limit"])
         self.assertIsInstance(payload["hits"], list)
         return payload
 
@@ -168,6 +179,9 @@ class StdioServerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(step["evidence"])
         self.assertIsInstance((await self.request("ping"))["result"], dict)
         await self.finish()
+        with closing(sqlite3.connect(self.db.with_name(self.db.stem + ".query-log.sqlite"))) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM query_log").fetchone()[0], 7)
+            self.assertLessEqual(db.execute("SELECT max(tokens) FROM query_log").fetchone()[0], 2000)
 
     @timed_case
     async def test_protocol_and_tool_errors_are_distinct_and_the_session_recovers(self):
@@ -209,6 +223,48 @@ class StdioServerTests(unittest.IsolatedAsyncioTestCase):
                 await self.start(*args)
                 await self.finish(successful=False)
         self.assertFalse(missing.exists())
+
+    @timed_case
+    async def test_configured_budget_and_log_are_enforced_over_stdio(self):
+        body = "中文📄 token context\n" * 2000
+        (self.root / self.relative).write_bytes(body.encode("utf-8"))
+        GraphStore(self.db).scan()
+        log = self.base / "metrics.sqlite"
+        await self.initialize("--token-encoding", "cl100k_base", "--token-limit", "1000",
+                              "--query-log", str(log))
+        result = await self.call_tool("read", {"path": self.relative, "max_bytes": 65536, "max_chars": 16000})
+        self.assertEqual(result["meta"]["token_encoding"], "cl100k_base")
+        self.assertEqual(result["meta"]["token_limit"], 1000)
+        self.assertEqual(result["meta"]["status"], "incomplete")
+        hit, = result["hits"]
+        self.assertTrue(hit["text"] and body.startswith(hit["text"]))
+        await self.finish()
+        with closing(sqlite3.connect(log)) as db:
+            self.assertEqual(db.execute("SELECT tokens,ms FROM query_log").fetchall(),
+                             [(result["meta"]["tokens"], result["meta"]["ms"])])
+
+    @timed_case
+    async def test_invalid_budget_or_log_destination_fails_before_protocol_start(self):
+        before = self.db.read_bytes()
+        log = self.root / "forbidden.sqlite"
+        for extra in (("--token-limit", "2001"), ("--query-log", str(log)),
+                      ("--query-log", str(self.db))):
+            with self.subTest(extra=extra):
+                await self.start("--db", str(self.db), *extra)
+                await self.finish(successful=False)
+        self.assertEqual(before, self.db.read_bytes())
+        self.assertFalse(log.exists())
+
+    def test_missing_tokenizer_reports_installation_without_traceback(self):
+        from atlas.server import serve
+        stdout, stderr = StringIO(), StringIO()
+        with patch('atlas.server.TokenBudget', side_effect=ImportError('missing tokenizer')):
+            with redirect_stdout(stdout), redirect_stderr(stderr):
+                self.assertEqual(serve(self.db), 2)
+        self.assertEqual(stdout.getvalue(), '')
+        self.assertIn('pip install', stderr.getvalue())
+        self.assertNotIn('Traceback', stderr.getvalue())
+        self.assertNotIn(str(self.base), stderr.getvalue())
 
     @timed_case
     async def test_official_client_negotiates_and_validates_tools_from_outside_checkout(self):
