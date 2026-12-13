@@ -111,7 +111,7 @@ python -m atlas search --db /path/to/atlas.sqlite --seed-limit 1 --hops 2 "报�
 
 词法阶段按路径顺序最多读取 50,000 条活跃位置元数据，超过时标记 `metadata_budget`；不会把这个前缀内的排名当作整个索引的完整排名。单边证据上限 16 KiB、一次请求累计证据上限 256 KiB；超过预算的证据整体跳过并标不完整，不通过删减引用伪造完整验证。图扩展没有采用全库导出或全库成员新鲜度闭包；按索引稳定取候选，避免大型文件类触发全组置信度排序。
 
-这些是查询工作量边界，不是操作系统 I/O 的实时截止承诺。两跳 <500ms 仍需按正式验收环境测量，不能仅由预算参数推出。底层检索 API 的 `tokens` 仍为 `null`；通过 `atlas serve` 调用时，会按下文 T10 进行实际分词、预算裁剪与日志记录。
+这些是查询工作量边界，不是操作系统 I/O 的实时截止承诺。两跳 <500ms 不能仅由预算参数推出；本次本机实测结果与边界见下文 T11。底层检索 API 的 `tokens` 仍为 `null`；通过 `atlas serve` 调用时，会按下文 T10 进行实际分词、预算裁剪与日志记录。
 
 ## 七个工具的统一接口（T08）
 
@@ -156,7 +156,7 @@ if data["hits"]:
 
 明确删除或越界的文件不会作为有效命中；遇到临时 I/O 错误或无法检查的权限状态，则返回 `resource_unavailable` 不完整标记。没有核实额外结果时 `has_more=null`，不能把资源故障解释为不存在文件。`locate` 另记录 `unavailable_locations`，与已确认失效的 `stale_locations` 分开。
 
-直接调用这个底层 ToolRegistry 时仍为 `tokens=null,token_count_method=not_measured`。实际 MCP 服务通过 MeteredRegistry 强制计量，不能从客户端参数关闭预算或日志；正式性能验收仍待 T11。
+直接调用这个底层 ToolRegistry 时仍为 `tokens=null,token_count_method=not_measured`。实际 MCP 服务通过 MeteredRegistry 强制计量，不能从客户端参数关闭预算或日志；本机性能验收见下文 T11；其他环境应重新测量。
 
 
 ## MCP stdio 服务（T09）
@@ -195,7 +195,7 @@ python -m atlas serve --db /absolute/path/to/atlas.sqlite
 
 测试包含真实 stdio 子进程的传统握手、七工具调用、中文/emoji 路径及换行正文、错误恢复、授权拒绝和 EOF 退出。另用官方 SDK 客户端从工作树外运行安装后的 atlas 入口，核对新/旧协议的发现与实际语料调用。此处没有配置用户的全局客户端设置或自动启动长期后台服务。
 
-服务现已接入下文 T10 的上下文预算与查询计量。正式性能验收仍在 T11；真实版本链仍需先确认候选。
+服务现已接入下文 T10 的上下文预算与查询计量。本机性能验收见下文 T11；真实版本链仍需先确认候选。
 
 
 ## 上下文预算与查询日志（T10）
@@ -214,7 +214,7 @@ python -m atlas serve --db /absolute/path/to/atlas.sqlite
 SELECT ts, tool, tokens, ms, encoding, status FROM query_log ORDER BY rowid;
 ```
 
-`ts` 是 UTC ISO8601 写入时间。`tokens/encoding/status/ms` 与返回中的指标一致；`ms_scope=tool_execution` 表示参数校验与工具执行时间，延续 T08 的口径，**不含分词裁剪、日志写入、排队和传输**。T11 将单独测量客户端端到端时间。日志不保存查询词、参数、文件路径、正文或凭据。新进程继续追加，多个连接的提交通过 SQLite 事务串行化。
+`ts` 是 UTC ISO8601 写入时间。`tokens/encoding/status/ms` 与返回中的指标一致；`ms_scope=tool_execution` 表示参数校验与工具执行时间，延续 T08 的口径，**不含分词裁剪、日志写入、排队和传输**。下文 T11 单独测量客户端端到端时间。日志不保存查询词、参数、文件路径、正文或凭据。新进程继续追加，多个连接的提交通过 SQLite 事务串行化。
 
 启动时日志不可用会报错退出；运行中日志写入失败返回 `query_log_unavailable` 和 `query_log=failed`，不伪装成成功或声称已记账。正常返回标记 `query_log=recorded`。JSON-RPC 错误、未知工具和握手/ping 不属于七工具结果，不写日志。取消请求可能在工作已经开始后发生，已执行并记账的调用不一定交付到客户端；该日志是执行记录，不是交付或计费审计。
 
@@ -228,6 +228,51 @@ atlas serve --db /path/to/atlas.sqlite --token-limit 2000 --query-log /path/to/q
 
 基础索引与旧 CLI 仍不依赖分词器，也不默认产生日志。需要与服务同样行为的 Python 调用，可组合 `TokenBudget`、`QueryLog` 与 `MeteredRegistry`；直接使用 `ToolRegistry` 是未计量的底层接口。
 
+## 性能与稳定性验收（T11）
+
+2026-12-13 在 Windows 11、Python 3.13.16、Intel Core Ultra 7 270K Plus（24逻辑处理器）、约47.5 GiB内存上，用现有6,244个文件位置/4,463个内容ID的索引完成实测。实际运行使用固定 MCP 2.3.0、tiktoken 0.14.0、默认 o200k_base 与2,000 token上限。原索引及服务源码指纹前后一致。
+
+四组均调用真实 MCP `expand(hops=2)`，必须实际返回至少一个非种子文件及完整两跳证据；两项目和大类另核对同一条路线中的中间节点，不能以快速空答代替。每组独立进程首调1次，随后常驻服务各预热5次、正式交错200次，合计824次。单客户端 `await client.call_tool` 的完整往返为主计时，包含IPC、查询、分词、日志提交及SDK接收解析；计时后再做独立 token/schema/证据校验。
+
+正式样本的端到端耗时如下，单位毫秒（nearest-rank分位数，各200次）：
+
+| 场景 | p50 | p95 | p99 | 最大 |
+|---|---:|---:|---:|---:|
+| 项目A（9成员） | 10.70 | 13.77 | 13.98 | 14.37 |
+| 项目B（4成员） | 8.54 | 10.61 | 11.06 | 11.30 |
+| 文件类（3,280成员） | 79.69 | 107.90 | 123.37 | 133.27 |
+| 默认混合关系 | 80.44 | 107.86 | 109.61 | 112.28 |
+
+824次调用均低于500ms、均有两跳证明、均符合实际token上限，824条query_log逐项一致；没有删除慢样本或以重跑替换结果。新进程首调为13.42–84.61ms；启动/初始化另需约0.57–0.69秒，不纳入已启动服务的工具查询耗时。没有清空OS缓存，不把新进程称为磁盘冷缓存，不外推到不同硬件、并发、多轮Agent或5万文件规模。
+
+结果均有明确的预算裁剪：两个项目受token上限限制；大文件类和默认混合查询达到1,000条边/200个位置检查的预算，并受结果数和token上限限制。大类的3,280是索引成员数，**不是每次都完整遍历的数量**。每次返回保留完整两跳证据，`incomplete/has_more/stop_reasons` 继续表示探索或输出未完整。
+
+独立临时语料稳定性实验在同一MCP会话连续成功调用七工具200次，连同修改/删除、重复内容、越界、未知工具及日志锁冲突，共校验212个计量回包与211条有效日志。故意锁日志的一次失败不伪造记录，解锁后同会话恢复。日志锁等待约5.5秒后报错，说明**500ms是本次正常资源条件下的实测结果，并非故障情况下的硬截止**；操作系统阻塞I/O也不保证被强制中断。
+
+### 在自己的环境复测
+
+通用脚本 `scripts/benchmark_mcp.py` 使用已安装MCP extra的同一个Python启动服务。将下面的占位ID换成当前索引中已确认的文件和项目，并把场景JSON保留在本地：
+
+```json
+[
+  {
+    "label": "project_pair",
+    "tool": "expand",
+    "arguments": {"seeds": ["f:0000000000000001"], "hops": 2, "rel_types": ["IN_PROJECT"]},
+    "expected": {"status": ["ok", "incomplete"], "min_hits": 2, "min_two_hop_proofs": 1,
+                 "via_node": "p:00000001", "file_id": "f:0000000000000002"}
+  }
+]
+```
+
+```bash
+python scripts/benchmark_mcp.py --db /local/atlas.sqlite --cases /private/cases.json --output /local/run-01.json --query-log /local/run-01.sqlite --repeats 200 --warmups 5
+```
+
+输出与日志路径必须是尚不存在的新路径，位于语料根外；不能覆盖索引、场景文件或已有报告。脚本只记录中性场景标签、耗时、计数、失败类别、预算原因及检查工作量，不保存查询参数、文件路径、正文或证据内容。每轮按JSON顺序交错；所有首调、预热和正式样本都保存。任何工具失败、校验失败、日志不匹配或单次耗时≥500ms均返回非零，不只看平均值或p95。`--threshold-ms` 可调整门槛，报告保留配置；公开CI自检使用宽松门槛以验证脚本行为，不能冒充CI机器的500ms性能验收。
+
+基础索引测试不需要MCP extra；性能脚本与其端到端自检需要安装额外依赖。W5还须按冻结模型/任务集验证“明确文件名题完成率≥裸Agent”，这不属于上述文件服务延迟实验。
+
 ## 验证
 
 `python -B -m unittest discover -s tests -p 'test_*.py' -v` 包含排序、中文路径、同内容多路径、失效结果补位、外部重扫、预算截断、文本读取的编码/预算/变化校验及旧 W2 接口兼容测试。真实语料查询检查与 W5 的 Agent 任务完成率评测是不同范围的验证。
@@ -236,4 +281,4 @@ atlas serve --db /path/to/atlas.sqlite --token-limit 2000 --query-log /path/to/q
 
 本阶段基于 main 的 W2/W3 修复继续开发：保留原子建库、扫描代次保护、版本歧义/环处理及 `query/export --current-only`。Windows 使用原生句柄访问，POSIX 使用目录描述符；完整文件身份通过 SQLite INTEGER/BLOB 无损保存，schema 版本仍为 1。
 
-真实语料、索引、导出图和含实际路径的本地验证报告不提交到 Git。此分支仍是阶段成果，已提供七个工具与 `atlas serve`，实际 token 预算与查询日志已接入；正式性能验收尚待完成。
+真实语料、索引、导出图和含实际路径的本地验证报告不提交到 Git。此分支仍是阶段成果，已提供七个工具与 `atlas serve`，实际 token 预算与查询日志已接入；本机 T11 性能与稳定性验收已完成，最终交接和 W5 对照评测仍需后续推进。
