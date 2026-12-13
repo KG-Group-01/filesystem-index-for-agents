@@ -50,3 +50,8 @@ python -X utf8 -m atlas version-candidates --db /path/to/atlas.sqlite --config e
 T13的Matplotlib比较中，旧版web_backend存在更深的package.json，部分资源也共用内容ID。因此示例仅选择三条已经人工取证的源码路径，不批量应用整个Matplotlib人工项目根。报告里的`graph_edges_written=0`和`project_configuration_applied=false`明确区分候选提取与正式建图。
 
 本功能提供Python函数`atlas.directory_versions.collect_directory_candidates(store, config, max_file_bytes=...)`和CLI入口，保持W4现有七个MCP工具及其schema不变。实际候选报告含语料相对路径和内容ID，应保存在获授权的本地位置。shell重定向会由shell创建或覆盖文件，请自行选择新的语料外路径。
+
+
+## 候选之后
+
+已单独核实发行来源的样例，可以在新索引副本中运行 [T15 隔离图验收](README_DIRECTORY_PILOT.md)，检查版本链、两跳扩展和解释。该流程不修改原库，也不把所有候选自动提升为正式关系。
