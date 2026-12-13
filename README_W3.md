@@ -74,3 +74,7 @@ python -B -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
 测试用真实 SQLite 事务及合成的已扫描文件状态验证版本纠正、环统计、重复建图、扫描代次交错和回滚；Windows 只在测试导入阶段临时补齐 POSIX 常量。这不属于 POSIX 扫描端到端验收。
+
+## 目录版本候选（T14）
+
+`atlas version-candidates`依据显式范围、两个版本目录与包内路径白名单输出候选，保持现有build和项目识别规则。使用与错误语义见[README_DIRECTORY_VERSIONS.md](README_DIRECTORY_VERSIONS.md)。它不会创建项目、作品或版本边。
