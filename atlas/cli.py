@@ -13,6 +13,8 @@ from .store import GraphStore
 def _parser():
     parser = argparse.ArgumentParser(prog="atlas", description="Local filesystem graph index")
     commands = parser.add_subparsers(dest="command", required=True)
+    serve = commands.add_parser("serve", help="serve seven read-only MCP tools over stdio")
+    serve.add_argument("--db", required=True, help="existing SQLite index; never scans or rebuilds")
     scan = commands.add_parser("scan", help="build or update an index")
     scan.add_argument("--db", required=True, help="SQLite file outside the scan root")
     scan.add_argument("--root", help="authorized directory, required for the first scan")
@@ -64,6 +66,13 @@ def _parser():
 def main(argv=None):
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.command == "serve":
+        try:
+            from .server import serve
+        except ImportError:
+            print('atlas serve: install MCP support with python -m pip install ".[mcp]"', file=sys.stderr)
+            return 2
+        return serve(args.db)
     if args.command == "scan" and args.exclude and not args.root:
         parser.error("--exclude requires --root")
     try:

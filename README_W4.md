@@ -1,6 +1,6 @@
-# W4 开发进度：图检索与七个工具接口
+# W4 开发进度：图检索与 MCP stdio 服务
 
-当前完成文件名/路径检索、受限文本读取、两跳图扩展、混合排序及七个 MCP 工具的统一调用接口；工具接口可通过 Python 使用，`atlas serve` 传输服务尚待实现。原有 W2 `GraphStore.locate(relative_path)` 的精确定位语义保持不变。
+当前完成文件名/路径检索、受限文本读取、两跳图扩展、混合排序及七个 MCP 工具的统一调用接口；工具可通过 Python 调用，也可经 `atlas serve` 连接 MCP 客户端。原有 W2 `GraphStore.locate(relative_path)` 的精确定位语义保持不变。
 
 ```bash
 python -m atlas locate --db /path/to/atlas.sqlite "Colormaps.ipynb"
@@ -25,7 +25,7 @@ Python 接口为 `GraphStore(db_path).search_files(query, limit=10, max_checks=2
 - `meta.truncated` 标记检查预算或结果数量截断。`aliases_truncated` 单独标记别名未完整列出。空结果同时带有截断标记时，不能据此断言不存在目标。
 - `meta.ms` 包含检索函数内部耗时。CLI 进程启动时间不在其中。
 
-MCP 服务、统一上下文预算、实际 token 计量和 `query_log` 将在后续阶段接入。当前 `meta.tokens=null`、`token_count_method=not_measured`，不将估算值当作已测 token，也不声称已经满足 2k token 的完整验收。
+MCP stdio 服务已接入；统一上下文预算、实际 token 计量和 `query_log` 将在后续阶段完成。当前 `meta.tokens=null`、`token_count_method=not_measured`，不将估算值当作已测 token，也不声称已经满足 2k token 的完整验收。
 
 ## read：受限文本预览
 
@@ -65,7 +65,7 @@ PDF、Office、图片、压缩包等不作文本提取。未支持的扩展名�
 
 新 `read` 的校验比旧二进制接口更保守：即便只是 ctime 等元数据变化，也要求重新扫描；这样避免旧接口为确认内容未变而全量重新计算哈希。旧 `open_file` 保留原有兼容行为。路径越界、被排除、未索引、失效或预期文件 ID 不匹配，会抛出 `ScopeError`；非法参数抛出 `ValueError`。CLI 沿用 `atlas` 的 stderr 错误信息和非零退出状态。
 
-CLI 的 JSON 使用 ASCII 转义，确保 Windows 的 GBK 等管道也能输出中文与 emoji；JSON 解析后会还原原文。文本读取已接入下文 ToolRegistry 的 read 工具；原 API 和 CLI 的错误语义保持。统一 token 预算、查询日志和 `atlas serve` 仍待后续完成。
+CLI 的 JSON 使用 ASCII 转义，确保 Windows 的 GBK 等管道也能输出中文与 emoji；JSON 解析后会还原原文。文本读取已接入下文 ToolRegistry 的 read 工具；原 API 和 CLI 的错误语义保持。统一 token 预算与查询日志仍待后续完成，`atlas serve` 见下文。
 
 ## 图扩展与混合排序
 
@@ -111,11 +111,11 @@ python -m atlas search --db /path/to/atlas.sqlite --seed-limit 1 --hops 2 "报�
 
 词法阶段按路径顺序最多读取 50,000 条活跃位置元数据，超过时标记 `metadata_budget`；不会把这个前缀内的排名当作整个索引的完整排名。单边证据上限 16 KiB、一次请求累计证据上限 256 KiB；超过预算的证据整体跳过并标不完整，不通过删减引用伪造完整验证。图扩展没有采用全库导出或全库成员新鲜度闭包；按索引稳定取候选，避免大型文件类触发全组置信度排序。
 
-这些是查询工作量边界，不是操作系统 I/O 的实时截止承诺。两跳 <500ms 仍需按正式验收环境测量，不能仅由预算参数推出。`tokens` 仍为 `null`，工具封装见下文；MCP 传输服务、统一 token 预算与查询日志仍在后续任务中。
+这些是查询工作量边界，不是操作系统 I/O 的实时截止承诺。两跳 <500ms 仍需按正式验收环境测量，不能仅由预算参数推出。`tokens` 仍为 `null`，工具封装见下文；MCP 传输服务已提供，统一 token 预算与查询日志仍在后续任务中。
 
 ## 七个工具的统一接口（T08）
 
-`atlas.tools.ToolRegistry` 提供七个 MCP 工具的声明与调用适配。这里尚无 `atlas serve`、JSON-RPC 会话或 stdio 传输；这部分由 T09 接入。生产代码仍只依赖 Python 标准库。
+`atlas.tools.ToolRegistry` 提供七个 MCP 工具的声明与调用适配。下文的 T09 服务已接入 JSON-RPC 与 stdio。索引和工具调用层仍只用 Python 标准库，服务另需可选 MCP SDK。
 
 ```python
 from atlas.store import GraphStore
@@ -142,7 +142,7 @@ if data["hits"]:
 
 除 `locate/read` 外五项均接受 `max_edges=1000,max_checks=200`，各为 1–5000；图证明和业务遍历共享预算。`limit` 为 1–50；`hops` 为 0–2，`versions/why` 的 0 跳返回空结果。`rel_types` 只接受四种已支持的关系，无此参数时全选，空数组表示不走边。所有工具拒绝未声明参数、错误类型、整数位置的布尔值、重复数组项和错误 ID。索引路径及授权根由服务持有者配置，调用参数不能更换它们。
 
-声明采用 [MCP Tools 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) 的 `inputSchema/outputSchema` 和只读注解。每次调用返回 `content`（序列化 JSON 文本）、同内容的 `structuredContent`、`isError`。此层没有实现协议握手。调用未知工具抛出 `UnknownToolError`，后续传输层须映射为协议错误；工具参数和执行问题通过 `isError=true` 返回，让客户端可以修正后重试。
+声明采用 [MCP Tools 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) 的 `inputSchema/outputSchema` 和只读注解。每次调用返回 `content`（序列化 JSON 文本）、同内容的 `structuredContent`、`isError`。ToolRegistry 自身不处理协议握手，由下文服务处理。调用未知工具抛出 `UnknownToolError`，服务传输层将其映射为协议错误；工具参数和执行问题通过 `isError=true` 返回，让客户端可以修正后重试。
 
 `structuredContent` 统一为 `hits/meta`，错误时另有 `error.code/message`。文件命中保留 `path/file_id/score/why/confidence`；`why` 在工具层统一为字符串数组。语义实体命中的 `path/file_id=null`，另有 `id/type/name/name_truncated`；名称最多 160 个码点，图证据的摘要限制沿用图扩展。不会输出节点任意 `props` 或数据库配置中的绝对根。
 
@@ -156,7 +156,46 @@ if data["hits"]:
 
 明确删除或越界的文件不会作为有效命中；遇到临时 I/O 错误或无法检查的权限状态，则返回 `resource_unavailable` 不完整标记。没有核实额外结果时 `has_more=null`，不能把资源故障解释为不存在文件。`locate` 另记录 `unavailable_locations`，与已确认失效的 `stale_locations` 分开。
 
-目前 `tokens=null,token_count_method=not_measured`；七个接口可以通过 Python 使用，实际 MCP 客户端发现/调用、≤2k token、`query_log` 和正式性能验收分别留在 T09–T11。
+目前 `tokens=null,token_count_method=not_measured`；七接口与实际 MCP 客户端发现/调用已完成，≤2k token、`query_log` 和正式性能验收留在 T10–T11。
+
+
+## MCP stdio 服务（T09）
+
+在仓库中为当前 Python 安装服务所需的可选依赖，然后启动已存在的索引：
+
+```bash
+python -m pip install -e ".[mcp]"
+atlas serve --db /absolute/path/to/atlas.sqlite
+# 等价入口，便于客户端选择正确的 Python 环境：
+python -m atlas serve --db /absolute/path/to/atlas.sqlite
+```
+
+服务通过标准输入/输出通信，由 MCP 客户端作为子进程启动；不监听网络端口。它只读取指定索引和原来登记的授权目录，不自动 scan/build，不接受客户端更换根目录或数据库路径。基础索引、CLI 与 ToolRegistry 仍可在未安装 MCP 额外依赖时运行；此时 serve 会向 stderr 提示安装方式并以非零状态退出。
+
+下面是支持 `mcpServers` 配置格式的客户端示例。`command` 应指向安装了此项目和 MCP 依赖的 Python；安装后不要求客户端工作目录位于仓库中。
+
+```json
+{
+  "mcpServers": {
+    "atlas": {
+      "command": "/absolute/path/to/python",
+      "args": ["-m", "atlas", "serve", "--db", "/absolute/path/to/atlas.sqlite"]
+    }
+  }
+}
+```
+
+本阶段使用官方 `mcp==2.3.0` 的 [低层 Server](https://py.sdk.modelcontextprotocol.io/advanced/low-level-server/)，保留七项工具的原始声明、输入/输出 schema、结构化内容与错误标记。协议发现/初始化、UTF-8 换行分帧及传输生命周期交由 SDK 处理。stdout 仅发送协议消息，诊断输出使用 stderr。
+
+同一服务支持当前 SDK 的 `server/discover`（2026-07-28）和传统 `initialize → notifications/initialized`（2025-11-25）两种接入方式；客户端可以自动协商或使用 legacy 模式，见 [SDK 协议版本说明](https://py.sdk.modelcontextprotocol.io/protocol-versions/)。实际子进程验证覆盖两种接入方式。
+
+`tools/list` 一次返回全部七项，未设置后续页；非空 cursor 是无效参数。`tools/call` 未知工具返回 JSON-RPC `-32602`；合法工具的非法业务参数、越权或不支持的读取格式，仍返回工具结果 `isError=true` 与 `error.code/message`。错误后同一会话仍能继续查询。SDK 可添加标准协议元信息，实际的 `content` JSON、`structuredContent` 和 `isError` 保持七工具约定。
+
+文件检查在工作线程执行，同一服务进程最多一个工具查询同时进行，协议事件循环可以处理 ping 等通信。取消和退出不承诺强制中断操作系统中的阻塞 I/O；已开始的只读工作会完成并释放句柄。正常关闭 stdin 后服务退出；启动时索引或授权根不可用则向 stderr 报错并非零退出，不向 stdout 输出半条结果。
+
+测试包含真实 stdio 子进程的传统握手、七工具调用、中文/emoji 路径及换行正文、错误恢复、授权拒绝和 EOF 退出。另用官方 SDK 客户端从工作树外运行安装后的 atlas 入口，核对新/旧协议的发现与实际语料调用。此处没有配置用户的全局客户端设置或自动启动长期后台服务。
+
+T09 完成可接入的服务，不替代 T10 的上下文与查询计量：当前 `tokens=null`，尚未落实 ≤2k token 或 `query_log`。正式性能验收仍在 T11；真实版本链仍需先确认候选。
 
 
 ## 验证
@@ -167,4 +206,4 @@ if data["hits"]:
 
 本阶段基于 main 的 W2/W3 修复继续开发：保留原子建库、扫描代次保护、版本歧义/环处理及 `query/export --current-only`。Windows 使用原生句柄访问，POSIX 使用目录描述符；完整文件身份通过 SQLite INTEGER/BLOB 无损保存，schema 版本仍为 1。
 
-真实语料、索引、导出图和含实际路径的本地验证报告不提交到 Git。此分支仍是阶段成果，已提供七个工具声明与调用接口，但尚未提供 `atlas serve` 或完整 MCP 服务。
+真实语料、索引、导出图和含实际路径的本地验证报告不提交到 Git。此分支仍是阶段成果，已提供七个工具与 `atlas serve`，实际 token 预算、查询日志及正式性能验收尚待完成。

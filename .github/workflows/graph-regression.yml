@@ -33,5 +33,7 @@ jobs:
         run: |
           git rev-parse HEAD
           python --version
+      - name: Install Atlas with the tested MCP SDK
+        run: python -m pip install -e ".[mcp]"
       - name: Run graph and filesystem regression tests
         run: python -B -m unittest discover -s tests -p 'test_*.py' -v
