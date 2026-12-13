@@ -30,3 +30,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
+
+# Local package build outputs
+/build/
+/dist/

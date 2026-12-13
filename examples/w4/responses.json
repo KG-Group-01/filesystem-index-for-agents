@@ -1,0 +1,626 @@
+{
+  "success": true,
+  "tools": 7,
+  "query_log_rows": 7,
+  "index_unchanged": true,
+  "synthetic": true,
+  "graph_source": "atlas.relations.rebuild",
+  "scan": {
+    "files": 4,
+    "directories": 2,
+    "hashed": 4,
+    "reused": 0,
+    "skipped_entries": 0
+  },
+  "graph": {
+    "nodes": 4,
+    "edges": 9,
+    "candidates": []
+  },
+  "protocol_version": "2026-07-28",
+  "ids": {
+    "older": "f:85ec68f50b1bb902",
+    "newer": "f:dbe70949a796905b",
+    "project": "p:de09b18b",
+    "work": "w:ff31ee923522"
+  },
+  "calls": [
+    {
+      "tool": "locate",
+      "arguments": {
+        "query": "演示/讲义副本.md"
+      },
+      "result": {
+        "hits": [
+          {
+            "path": "演示/讲义副本.md",
+            "file_id": "f:dbe70949a796905b",
+            "score": 100,
+            "why": [
+              "完整相对路径匹配"
+            ],
+            "confidence": 1.0,
+            "match_kind": "exact_path",
+            "aliases": []
+          }
+        ],
+        "meta": {
+          "ms": 1.876,
+          "tokens": 422,
+          "token_count_method": "tiktoken.encode_ordinary",
+          "search_scope": "filename_and_path",
+          "confidence_kind": "rule_strength",
+          "index_generation": 1,
+          "matched_locations": 1,
+          "checked_locations": 1,
+          "stale_locations": 0,
+          "unavailable_locations": 0,
+          "stop_reasons": [],
+          "exploration_incomplete": false,
+          "truncated": false,
+          "has_more": false,
+          "stop_reason": "exhausted",
+          "aliases_truncated": false,
+          "limit": 10,
+          "max_checks": 200,
+          "tool": "locate",
+          "status": "ok",
+          "ms_scope": "tool_execution",
+          "query_log": "recorded",
+          "token_encoding": "o200k_base",
+          "tokens_scope": "content_text+canonical_structured_content",
+          "token_limit": 2000
+        }
+      },
+      "recounted_tokens": 422
+    },
+    {
+      "tool": "read",
+      "arguments": {
+        "path": "演示/讲义副本.md",
+        "expected_file_id": "f:dbe70949a796905b",
+        "max_bytes": 64,
+        "max_chars": 8
+      },
+      "result": {
+        "hits": [
+          {
+            "path": "演示/讲义副本.md",
+            "file_id": "f:dbe70949a796905b",
+            "score": 1.0,
+            "why": [
+              "indexed_path",
+              "identity_verified"
+            ],
+            "confidence": 1.0,
+            "text": "第二版📄：这是一",
+            "encoding": "utf-8"
+          }
+        ],
+        "meta": {
+          "ms": 2.205,
+          "tokens": 440,
+          "token_count_method": "tiktoken.encode_ordinary",
+          "index_generation": 1,
+          "content_scope": "file_prefix",
+          "file_size_bytes": 81,
+          "bytes_read": 64,
+          "characters_returned": 8,
+          "max_bytes": 64,
+          "max_chars": 8,
+          "truncated": true,
+          "truncation_reasons": [
+            "byte_limit",
+            "character_limit"
+          ],
+          "status": "incomplete",
+          "tool": "read",
+          "has_more": true,
+          "stop_reasons": [
+            "byte_limit",
+            "character_limit"
+          ],
+          "exploration_incomplete": false,
+          "ms_scope": "tool_execution",
+          "query_log": "recorded",
+          "token_encoding": "o200k_base",
+          "tokens_scope": "content_text+canonical_structured_content",
+          "token_limit": 2000,
+          "bytes_returned": 25
+        }
+      },
+      "recounted_tokens": 440
+    },
+    {
+      "tool": "versions",
+      "arguments": {
+        "file_id": "f:dbe70949a796905b",
+        "hops": 1
+      },
+      "result": {
+        "hits": [
+          {
+            "path": "演示/讲义_v1.md",
+            "file_id": "f:85ec68f50b1bb902",
+            "score": 37.24,
+            "why": [
+              "NEXT_VERSION"
+            ],
+            "confidence": 0.76,
+            "match_kind": "graph",
+            "score_components": {
+              "lexical_score": 0,
+              "graph_strength": 0.76,
+              "graph_boost": 0.0
+            },
+            "via": {
+              "seed_file_id": "f:dbe70949a796905b",
+              "hops": 1,
+              "steps": [
+                {
+                  "src": "f:85ec68f50b1bb902",
+                  "rel": "NEXT_VERSION",
+                  "dst": "f:dbe70949a796905b",
+                  "confidence": 0.95,
+                  "evidence": [
+                    {
+                      "kind": "filename",
+                      "refs": [
+                        "f:85ec68f50b1bb902",
+                        "f:dbe70949a796905b",
+                        "w:ff31ee923522"
+                      ],
+                      "ref_count": 3,
+                      "refs_truncated": false,
+                      "detail": "atlas:w3:v1 {\"newer_path\": \"演示/讲义_v2.md\", \"newer_rank\": [2], \"older_path\": \"演示/讲义_v1.md\", \"older_rank\": [1], \"work_id\": \"w:ff31ee923522\"}",
+                      "detail_truncated": false
+                    }
+                  ],
+                  "evidence_count": 1,
+                  "evidence_truncated": false,
+                  "direction": "reverse"
+                }
+              ],
+              "source_id": "f:dbe70949a796905b"
+            },
+            "id": "f:85ec68f50b1bb902",
+            "type": "file",
+            "name": "讲义_v1.md",
+            "name_truncated": false,
+            "path_role": "verified_content_location"
+          }
+        ],
+        "meta": {
+          "index_generation": 1,
+          "ms": 1.972,
+          "tokens": 960,
+          "token_count_method": "tiktoken.encode_ordinary",
+          "checked_locations": 2,
+          "examined_edges": 3,
+          "evidence_bytes": 584,
+          "max_edges": 1000,
+          "max_checks": 200,
+          "truncated": false,
+          "has_more": false,
+          "exploration_incomplete": false,
+          "result_limit_reached": false,
+          "stop_reasons": [],
+          "confidence_kind": "rule_and_edge_strength",
+          "tool": "versions",
+          "file_identity": "content_id",
+          "status": "ok",
+          "ms_scope": "tool_execution",
+          "query_log": "recorded",
+          "token_encoding": "o200k_base",
+          "tokens_scope": "content_text+canonical_structured_content",
+          "token_limit": 2000
+        }
+      },
+      "recounted_tokens": 960
+    },
+    {
+      "tool": "map",
+      "arguments": {
+        "kind": "project"
+      },
+      "result": {
+        "hits": [
+          {
+            "id": "p:de09b18b",
+            "type": "project",
+            "path": null,
+            "file_id": null,
+            "name": "演示",
+            "name_truncated": false,
+            "score": 0.85,
+            "confidence": 0.85,
+            "why": [
+              "IN_PROJECT"
+            ],
+            "match_kind": "graph",
+            "via": {
+              "source_id": "f:85ec68f50b1bb902",
+              "seed_file_id": "f:85ec68f50b1bb902",
+              "hops": 1,
+              "steps": [
+                {
+                  "src": "f:85ec68f50b1bb902",
+                  "rel": "IN_PROJECT",
+                  "dst": "p:de09b18b",
+                  "confidence": 0.85,
+                  "evidence": [
+                    {
+                      "kind": "path",
+                      "refs": [
+                        "f:85ec68f50b1bb902",
+                        "p:de09b18b",
+                        "f:bfd46591faa1be9f"
+                      ],
+                      "ref_count": 3,
+                      "refs_truncated": false,
+                      "detail": "atlas:w3:v1 {\"marker\": \"演示/pyproject.toml\", \"marker_id\": \"f:bfd46591faa1be9f\"}",
+                      "detail_truncated": false
+                    }
+                  ],
+                  "evidence_count": 1,
+                  "evidence_truncated": false,
+                  "direction": "forward"
+                }
+              ]
+            }
+          }
+        ],
+        "meta": {
+          "index_generation": 1,
+          "ms": 1.522,
+          "tokens": 798,
+          "token_count_method": "tiktoken.encode_ordinary",
+          "checked_locations": 2,
+          "examined_edges": 1,
+          "evidence_bytes": 183,
+          "max_edges": 1000,
+          "max_checks": 200,
+          "truncated": false,
+          "has_more": false,
+          "exploration_incomplete": false,
+          "result_limit_reached": false,
+          "stop_reasons": [],
+          "confidence_kind": "rule_and_edge_strength",
+          "tool": "map",
+          "file_identity": "content_id",
+          "status": "ok",
+          "ms_scope": "tool_execution",
+          "query_log": "recorded",
+          "token_encoding": "o200k_base",
+          "tokens_scope": "content_text+canonical_structured_content",
+          "token_limit": 2000
+        }
+      },
+      "recounted_tokens": 798
+    },
+    {
+      "tool": "project",
+      "arguments": {
+        "file_id": "f:85ec68f50b1bb902"
+      },
+      "result": {
+        "hits": [
+          {
+            "id": "p:de09b18b",
+            "type": "project",
+            "path": null,
+            "file_id": null,
+            "name": "演示",
+            "name_truncated": false,
+            "score": 0.85,
+            "confidence": 0.85,
+            "why": [
+              "IN_PROJECT"
+            ],
+            "match_kind": "graph",
+            "via": {
+              "source_id": "f:85ec68f50b1bb902",
+              "seed_file_id": "f:85ec68f50b1bb902",
+              "hops": 1,
+              "steps": [
+                {
+                  "src": "f:85ec68f50b1bb902",
+                  "rel": "IN_PROJECT",
+                  "dst": "p:de09b18b",
+                  "confidence": 0.85,
+                  "evidence": [
+                    {
+                      "kind": "path",
+                      "refs": [
+                        "f:85ec68f50b1bb902",
+                        "p:de09b18b",
+                        "f:bfd46591faa1be9f"
+                      ],
+                      "ref_count": 3,
+                      "refs_truncated": false,
+                      "detail": "atlas:w3:v1 {\"marker\": \"演示/pyproject.toml\", \"marker_id\": \"f:bfd46591faa1be9f\"}",
+                      "detail_truncated": false
+                    }
+                  ],
+                  "evidence_count": 1,
+                  "evidence_truncated": false,
+                  "direction": "forward"
+                }
+              ]
+            }
+          }
+        ],
+        "meta": {
+          "index_generation": 1,
+          "ms": 1.949,
+          "tokens": 798,
+          "token_count_method": "tiktoken.encode_ordinary",
+          "checked_locations": 2,
+          "examined_edges": 2,
+          "evidence_bytes": 340,
+          "max_edges": 1000,
+          "max_checks": 200,
+          "truncated": false,
+          "has_more": false,
+          "exploration_incomplete": false,
+          "result_limit_reached": false,
+          "stop_reasons": [],
+          "confidence_kind": "rule_and_edge_strength",
+          "tool": "project",
+          "file_identity": "content_id",
+          "status": "ok",
+          "ms_scope": "tool_execution",
+          "query_log": "recorded",
+          "token_encoding": "o200k_base",
+          "tokens_scope": "content_text+canonical_structured_content",
+          "token_limit": 2000
+        }
+      },
+      "recounted_tokens": 798
+    },
+    {
+      "tool": "expand",
+      "arguments": {
+        "seeds": [
+          "f:85ec68f50b1bb902"
+        ],
+        "rel_types": [
+          "IN_WORK"
+        ],
+        "hops": 2,
+        "limit": 2
+      },
+      "result": {
+        "hits": [
+          {
+            "path": "演示/讲义_v1.md",
+            "file_id": "f:85ec68f50b1bb902",
+            "score": 100.0,
+            "why": [
+              "explicit file ID"
+            ],
+            "confidence": 1.0,
+            "match_kind": "explicit_seed",
+            "score_components": {
+              "lexical_score": 100,
+              "graph_strength": 0.0,
+              "graph_boost": 0.0
+            },
+            "via": {
+              "seed_file_id": "f:85ec68f50b1bb902",
+              "hops": 0,
+              "steps": []
+            },
+            "path_role": "verified_content_location"
+          },
+          {
+            "path": "演示/讲义_v2.md",
+            "file_id": "f:dbe70949a796905b",
+            "score": 20.575296000000005,
+            "why": [
+              "IN_WORK",
+              "IN_WORK"
+            ],
+            "confidence": 0.4199040000000001,
+            "match_kind": "graph",
+            "score_components": {
+              "lexical_score": 0,
+              "graph_strength": 0.4199040000000001,
+              "graph_boost": 0.0
+            },
+            "via": {
+              "seed_file_id": "f:85ec68f50b1bb902",
+              "hops": 2,
+              "steps": [
+                {
+                  "src": "f:85ec68f50b1bb902",
+                  "rel": "IN_WORK",
+                  "dst": "w:ff31ee923522",
+                  "confidence": 0.9,
+                  "evidence": [
+                    {
+                      "kind": "filename",
+                      "refs": [
+                        "f:85ec68f50b1bb902",
+                        "w:ff31ee923522"
+                      ],
+                      "ref_count": 2,
+                      "refs_truncated": false,
+                      "detail": "atlas:w3:v1 {\"family\": \"讲义\", \"ranks\": [[1]], \"scope\": \"演示\"}",
+                      "detail_truncated": false
+                    }
+                  ],
+                  "evidence_count": 1,
+                  "evidence_truncated": false,
+                  "direction": "forward"
+                },
+                {
+                  "src": "f:dbe70949a796905b",
+                  "rel": "IN_WORK",
+                  "dst": "w:ff31ee923522",
+                  "confidence": 0.9,
+                  "evidence": [
+                    {
+                      "kind": "filename",
+                      "refs": [
+                        "f:dbe70949a796905b",
+                        "w:ff31ee923522"
+                      ],
+                      "ref_count": 2,
+                      "refs_truncated": false,
+                      "detail": "atlas:w3:v1 {\"family\": \"讲义\", \"ranks\": [[2]], \"scope\": \"演示\"}",
+                      "detail_truncated": false
+                    }
+                  ],
+                  "evidence_count": 1,
+                  "evidence_truncated": false,
+                  "direction": "reverse"
+                }
+              ]
+            },
+            "path_role": "verified_content_location"
+          }
+        ],
+        "meta": {
+          "ms": 1.122,
+          "tokens": 1320,
+          "token_count_method": "tiktoken.encode_ordinary",
+          "index_generation": 1,
+          "seed_ids": [
+            "f:85ec68f50b1bb902"
+          ],
+          "seed_selection_limited": false,
+          "checked_locations": 2,
+          "examined_edges": 2,
+          "evidence_bytes": 314,
+          "exploration_incomplete": false,
+          "result_limit_reached": false,
+          "truncated": false,
+          "has_more": false,
+          "stop_reasons": [],
+          "ranking_scope": "validated_candidates",
+          "confidence_kind": "rule_and_edge_strength",
+          "tool": "expand",
+          "file_identity": "content_id",
+          "status": "ok",
+          "ms_scope": "tool_execution",
+          "query_log": "recorded",
+          "token_encoding": "o200k_base",
+          "tokens_scope": "content_text+canonical_structured_content",
+          "token_limit": 2000
+        }
+      },
+      "recounted_tokens": 1320
+    },
+    {
+      "tool": "why",
+      "arguments": {
+        "source_id": "f:85ec68f50b1bb902",
+        "target_id": "f:dbe70949a796905b",
+        "rel_types": [
+          "IN_PROJECT"
+        ],
+        "hops": 2
+      },
+      "result": {
+        "hits": [
+          {
+            "id": "f:dbe70949a796905b",
+            "type": "file",
+            "path": "演示/讲义_v2.md",
+            "file_id": "f:dbe70949a796905b",
+            "name": "讲义_v2.md",
+            "name_truncated": false,
+            "score": 0.7224999999999999,
+            "confidence": 0.7224999999999999,
+            "why": [
+              "IN_PROJECT",
+              "IN_PROJECT"
+            ],
+            "match_kind": "graph",
+            "via": {
+              "source_id": "f:85ec68f50b1bb902",
+              "seed_file_id": "f:85ec68f50b1bb902",
+              "hops": 2,
+              "steps": [
+                {
+                  "src": "f:85ec68f50b1bb902",
+                  "rel": "IN_PROJECT",
+                  "dst": "p:de09b18b",
+                  "confidence": 0.85,
+                  "evidence": [
+                    {
+                      "kind": "path",
+                      "refs": [
+                        "f:85ec68f50b1bb902",
+                        "p:de09b18b",
+                        "f:bfd46591faa1be9f"
+                      ],
+                      "ref_count": 3,
+                      "refs_truncated": false,
+                      "detail": "atlas:w3:v1 {\"marker\": \"演示/pyproject.toml\", \"marker_id\": \"f:bfd46591faa1be9f\"}",
+                      "detail_truncated": false
+                    }
+                  ],
+                  "evidence_count": 1,
+                  "evidence_truncated": false,
+                  "direction": "forward"
+                },
+                {
+                  "src": "f:dbe70949a796905b",
+                  "rel": "IN_PROJECT",
+                  "dst": "p:de09b18b",
+                  "confidence": 0.85,
+                  "evidence": [
+                    {
+                      "kind": "path",
+                      "refs": [
+                        "f:dbe70949a796905b",
+                        "p:de09b18b",
+                        "f:bfd46591faa1be9f"
+                      ],
+                      "ref_count": 3,
+                      "refs_truncated": false,
+                      "detail": "atlas:w3:v1 {\"marker\": \"演示/pyproject.toml\", \"marker_id\": \"f:bfd46591faa1be9f\"}",
+                      "detail_truncated": false
+                    }
+                  ],
+                  "evidence_count": 1,
+                  "evidence_truncated": false,
+                  "direction": "reverse"
+                }
+              ]
+            },
+            "path_role": "verified_content_location"
+          }
+        ],
+        "meta": {
+          "index_generation": 1,
+          "ms": 2.063,
+          "tokens": 1172,
+          "token_count_method": "tiktoken.encode_ordinary",
+          "checked_locations": 3,
+          "examined_edges": 2,
+          "evidence_bytes": 366,
+          "max_edges": 1000,
+          "max_checks": 200,
+          "truncated": false,
+          "has_more": false,
+          "exploration_incomplete": false,
+          "result_limit_reached": false,
+          "stop_reasons": [],
+          "confidence_kind": "rule_and_edge_strength",
+          "tool": "why",
+          "file_identity": "content_id",
+          "status": "ok",
+          "ms_scope": "tool_execution",
+          "query_log": "recorded",
+          "token_encoding": "o200k_base",
+          "tokens_scope": "content_text+canonical_structured_content",
+          "token_limit": 2000
+        }
+      },
+      "recounted_tokens": 1172
+    }
+  ]
+}

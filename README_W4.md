@@ -1,4 +1,6 @@
-# W4 开发进度：图检索与 MCP stdio 服务
+# W4：图检索与 MCP stdio 服务
+
+给 W5/W6 的运行、评测和演示入口见 [W4 交接说明](W4_HANDOFF.md)；公开合成响应和日志样例见 [examples/w4](examples/w4)。
 
 当前完成文件名/路径检索、受限文本读取、两跳图扩展、混合排序及七个 MCP 工具的统一调用接口；工具可通过 Python 调用，也可经 `atlas serve` 连接 MCP 客户端。原有 W2 `GraphStore.locate(relative_path)` 的精确定位语义保持不变。
 
@@ -25,7 +27,7 @@ Python 接口为 `GraphStore(db_path).search_files(query, limit=10, max_checks=2
 - `meta.truncated` 标记检查预算或结果数量截断。`aliases_truncated` 单独标记别名未完整列出。空结果同时带有截断标记时，不能据此断言不存在目标。
 - `meta.ms` 包含检索函数内部耗时。CLI 进程启动时间不在其中。
 
-MCP stdio 服务已接入；统一上下文预算、实际 token 计量和 `query_log` 将在后续阶段完成。当前 `meta.tokens=null`、`token_count_method=not_measured`，不将估算值当作已测 token，也不声称已经满足 2k token 的完整验收。
+上述底层 API/CLI 保持 `meta.tokens=null,token_count_method=not_measured`。实际 MCP 服务已通过 T10 接入分词预算和 query_log；统计口径及本机验收见下文 T10/T11。
 
 ## read：受限文本预览
 
@@ -53,7 +55,7 @@ Python 接口：`GraphStore(db_path).read_text(relative_path, *, max_bytes=4096,
 | `max_bytes` / `max_chars` | 本次请求采用的上限 |
 | `truncated` / `truncation_reasons` | 成功预览是否截断；原因是 `byte_limit`、`character_limit`，或两者 |
 | `content_scope` | 固定为 `file_prefix`，从开头读取；预算内的小文件可完整返回，不验证未读取的部分 |
-| `tokens` / `token_count_method` / `ms` | 暂为 `null` / `not_measured`，以及函数内部耗时 |
+| `tokens` / `token_count_method` / `ms` | 底层 API/CLI 为 `null` / `not_measured`，以及函数内部耗时；MCP 返回实际 token |
 
 `max_bytes` 必须是 1–65,536 的整数，`max_chars` 必须是 1–16,000 的整数，Python 布尔值不作为整数接受。源文件读取使用无缓冲的限量调用，不为判断截断多读一个字节，也不触发全文件哈希；系统缓存和磁盘块大小不计入应用层字节预算。内存中仅保留受限前缀。截断位置落在多字节字符中间时不返回半个字符；真实 EOF 处存在不完整字符则返回编码错误。字符上限按 Unicode 码点计，保留原换行；UTF-8 BOM 不进入正文。空文本文件是成功结果。
 
@@ -65,7 +67,7 @@ PDF、Office、图片、压缩包等不作文本提取。未支持的扩展名�
 
 新 `read` 的校验比旧二进制接口更保守：即便只是 ctime 等元数据变化，也要求重新扫描；这样避免旧接口为确认内容未变而全量重新计算哈希。旧 `open_file` 保留原有兼容行为。路径越界、被排除、未索引、失效或预期文件 ID 不匹配，会抛出 `ScopeError`；非法参数抛出 `ValueError`。CLI 沿用 `atlas` 的 stderr 错误信息和非零退出状态。
 
-CLI 的 JSON 使用 ASCII 转义，确保 Windows 的 GBK 等管道也能输出中文与 emoji；JSON 解析后会还原原文。文本读取已接入下文 ToolRegistry 的 read 工具；原 API 和 CLI 的错误语义保持。统一 token 预算与查询日志仍待后续完成，`atlas serve` 见下文。
+CLI 的 JSON 使用 ASCII 转义，确保 Windows 的 GBK 等管道也能输出中文与 emoji；JSON 解析后会还原原文。文本读取已接入下文 ToolRegistry 的 read 工具；原 API 和 CLI 的错误语义保持。MCP 的统一 token 预算与查询日志已接入，`atlas serve` 见下文。
 
 ## 图扩展与混合排序
 
@@ -281,4 +283,4 @@ python scripts/benchmark_mcp.py --db /local/atlas.sqlite --cases /private/cases.
 
 本阶段基于 main 的 W2/W3 修复继续开发：保留原子建库、扫描代次保护、版本歧义/环处理及 `query/export --current-only`。Windows 使用原生句柄访问，POSIX 使用目录描述符；完整文件身份通过 SQLite INTEGER/BLOB 无损保存，schema 版本仍为 1。
 
-真实语料、索引、导出图和含实际路径的本地验证报告不提交到 Git。此分支仍是阶段成果，已提供七个工具与 `atlas serve`，实际 token 预算与查询日志已接入；本机 T11 性能与稳定性验收已完成，最终交接和 W5 对照评测仍需后续推进。
+真实语料、索引、导出图和含实际路径的本地验证报告不提交到 Git。此分支仍是阶段成果，已提供七个工具与 `atlas serve`，实际 token 预算与查询日志已接入；本机 T11 性能与稳定性验收已完成，T12 交接包已提供；W5 对照评测与真实目录版本确认仍需分别推进。

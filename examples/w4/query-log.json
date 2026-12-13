@@ -1,0 +1,58 @@
+[
+  {
+    "ts": "2026-12-13T09:30:22.730+00:00",
+    "tool": "locate",
+    "tokens": 422,
+    "ms": 1.876,
+    "encoding": "o200k_base",
+    "status": "ok"
+  },
+  {
+    "ts": "2026-12-13T09:30:22.741+00:00",
+    "tool": "read",
+    "tokens": 440,
+    "ms": 2.205,
+    "encoding": "o200k_base",
+    "status": "incomplete"
+  },
+  {
+    "ts": "2026-12-13T09:30:22.752+00:00",
+    "tool": "versions",
+    "tokens": 960,
+    "ms": 1.972,
+    "encoding": "o200k_base",
+    "status": "ok"
+  },
+  {
+    "ts": "2026-12-13T09:30:22.762+00:00",
+    "tool": "map",
+    "tokens": 798,
+    "ms": 1.522,
+    "encoding": "o200k_base",
+    "status": "ok"
+  },
+  {
+    "ts": "2026-12-13T09:30:22.772+00:00",
+    "tool": "project",
+    "tokens": 798,
+    "ms": 1.949,
+    "encoding": "o200k_base",
+    "status": "ok"
+  },
+  {
+    "ts": "2026-12-13T09:30:22.781+00:00",
+    "tool": "expand",
+    "tokens": 1320,
+    "ms": 1.122,
+    "encoding": "o200k_base",
+    "status": "ok"
+  },
+  {
+    "ts": "2026-12-13T09:30:22.792+00:00",
+    "tool": "why",
+    "tokens": 1172,
+    "ms": 2.063,
+    "encoding": "o200k_base",
+    "status": "ok"
+  }
+]

@@ -1,5 +1,7 @@
 # filesystem-index-for-agents
 
+W4 已提供七工具 MCP 服务、预算与日志、可复测性能脚本。接入入口见 [W4_HANDOFF.md](W4_HANDOFF.md)，接口细节见 [README_W4.md](README_W4.md)，可公开样例见 [examples/w4](examples/w4)。合并前请使用 [PR #7](https://github.com/KG-Group-01/filesystem-index-for-agents/pull/7) 的分支代码。
+
 # 仓库使用说明
 
 ---

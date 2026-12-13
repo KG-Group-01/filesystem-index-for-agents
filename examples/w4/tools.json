@@ -1,0 +1,1167 @@
+{
+  "tools": [
+    {
+      "name": "map",
+      "description": "概览有当前有效成员和证据支撑的项目、版本族与文件类；受预算限制，返回列表不代表全库统计。 返回受 token 预算限制；incomplete 不能解释为不存在。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "all",
+              "project",
+              "work",
+              "file_class"
+            ],
+            "default": "all"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "max_edges": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 1000
+          },
+          "max_checks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 200
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "hits",
+          "meta"
+        ],
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "file_id",
+                "score",
+                "why",
+                "confidence"
+              ],
+              "properties": {
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "file_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "score": {
+                  "type": "number"
+                },
+                "why": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "required": [
+              "tool",
+              "status",
+              "tokens",
+              "ms",
+              "index_generation",
+              "truncated",
+              "has_more"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "empty",
+                  "incomplete",
+                  "error"
+                ]
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "index_generation": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "has_more": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "locate",
+      "description": "按文件名或相对路径检索，不搜索正文；同内容文件去重，返回有效相对路径和文件 ID。 返回受 token 预算限制；incomplete 不能解释为不存在。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "max_checks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 200
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "hits",
+          "meta"
+        ],
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "file_id",
+                "score",
+                "why",
+                "confidence"
+              ],
+              "properties": {
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "file_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "score": {
+                  "type": "number"
+                },
+                "why": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "required": [
+              "tool",
+              "status",
+              "tokens",
+              "ms",
+              "index_generation",
+              "truncated",
+              "has_more"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "empty",
+                  "incomplete",
+                  "error"
+                ]
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "index_generation": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "has_more": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "versions",
+      "description": "查一个文件在最多两跳内已确认的版本关系或同版本族文件。保留边方向，不断言全局最新；空结果不代表没有未确认候选。 返回受 token 预算限制；incomplete 不能解释为不存在。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^f:[0-9a-f]{16}$",
+            "maxLength": 18
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "hops": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2,
+            "default": 2
+          },
+          "max_edges": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 1000
+          },
+          "max_checks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 200
+          }
+        },
+        "required": [
+          "file_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "hits",
+          "meta"
+        ],
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "file_id",
+                "score",
+                "why",
+                "confidence"
+              ],
+              "properties": {
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "file_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "score": {
+                  "type": "number"
+                },
+                "why": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "required": [
+              "tool",
+              "status",
+              "tokens",
+              "ms",
+              "index_generation",
+              "truncated",
+              "has_more"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "empty",
+                  "incomplete",
+                  "error"
+                ]
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "index_generation": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "has_more": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "expand",
+      "description": "从文件 ID 沿已验证的版本、版本族、项目或文件类最多扩展两跳；返回种子及关联文件、实际证据链和探索完整性。 返回受 token 预算限制；incomplete 不能解释为不存在。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "seeds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^f:[0-9a-f]{16}$",
+              "maxLength": 18
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "uniqueItems": true
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "hops": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2,
+            "default": 2
+          },
+          "rel_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "NEXT_VERSION",
+                "IN_WORK",
+                "IN_PROJECT",
+                "IN_CLASS"
+              ]
+            },
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "max_edges": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 1000
+          },
+          "max_checks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 200
+          }
+        },
+        "required": [
+          "seeds"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "hits",
+          "meta"
+        ],
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "file_id",
+                "score",
+                "why",
+                "confidence"
+              ],
+              "properties": {
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "file_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "score": {
+                  "type": "number"
+                },
+                "why": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "required": [
+              "tool",
+              "status",
+              "tokens",
+              "ms",
+              "index_generation",
+              "truncated",
+              "has_more"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "empty",
+                  "incomplete",
+                  "error"
+                ]
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "index_generation": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "has_more": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "project",
+      "description": "按项目 ID 查文件成员，或按文件 ID 查归属项目，支持经版本族两跳；两参数互斥，均不填时列项目。归属针对内容 ID，返回路径可能是项目外的同内容副本。 返回受 token 预算限制；incomplete 不能解释为不存在。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "pattern": "^p:[0-9a-f]{8}$",
+            "maxLength": 10
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^f:[0-9a-f]{16}$",
+            "maxLength": 18
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "max_edges": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 1000
+          },
+          "max_checks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 200
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "not": {
+          "required": [
+            "project_id",
+            "file_id"
+          ]
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "hits",
+          "meta"
+        ],
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "file_id",
+                "score",
+                "why",
+                "confidence"
+              ],
+              "properties": {
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "file_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "score": {
+                  "type": "number"
+                },
+                "why": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "required": [
+              "tool",
+              "status",
+              "tokens",
+              "ms",
+              "index_generation",
+              "truncated",
+              "has_more"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "empty",
+                  "incomplete",
+                  "error"
+                ]
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "index_generation": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "has_more": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "why",
+      "description": "解释两个不同文件/项目/版本族/文件类节点之间最多两跳的已验证关系，返回一条证据链。空结果仅表示限定关系和预算内没有证据。 返回受 token 预算限制；incomplete 不能解释为不存在。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^(f:[0-9a-f]{16}|w:[0-9a-f]{12}|p:[0-9a-f]{8}|c:[0-9]{4})$",
+            "maxLength": 18
+          },
+          "target_id": {
+            "type": "string",
+            "pattern": "^(f:[0-9a-f]{16}|w:[0-9a-f]{12}|p:[0-9a-f]{8}|c:[0-9]{4})$",
+            "maxLength": 18
+          },
+          "hops": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2,
+            "default": 2
+          },
+          "rel_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "NEXT_VERSION",
+                "IN_WORK",
+                "IN_PROJECT",
+                "IN_CLASS"
+              ]
+            },
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "max_edges": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 1000
+          },
+          "max_checks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 200
+          }
+        },
+        "required": [
+          "source_id",
+          "target_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "hits",
+          "meta"
+        ],
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "file_id",
+                "score",
+                "why",
+                "confidence"
+              ],
+              "properties": {
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "file_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "score": {
+                  "type": "number"
+                },
+                "why": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "required": [
+              "tool",
+              "status",
+              "tokens",
+              "ms",
+              "index_generation",
+              "truncated",
+              "has_more"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "empty",
+                  "incomplete",
+                  "error"
+                ]
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "index_generation": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "has_more": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "read",
+      "description": "读取索引中授权相对路径的 UTF-8 文本前缀；推荐传入 locate 返回的 expected_file_id，防止路径已指向其他内容。字节/字符上限不是 token 计量。 返回受 token 预算限制；incomplete 不能解释为不存在。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32768
+          },
+          "expected_file_id": {
+            "type": "string",
+            "pattern": "^f:[0-9a-f]{16}$",
+            "maxLength": 18
+          },
+          "max_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536,
+            "default": 4096
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16000,
+            "default": 2000
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "hits",
+          "meta"
+        ],
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "file_id",
+                "score",
+                "why",
+                "confidence"
+              ],
+              "properties": {
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "file_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "score": {
+                  "type": "number"
+                },
+                "why": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "required": [
+              "tool",
+              "status",
+              "tokens",
+              "ms",
+              "index_generation",
+              "truncated",
+              "has_more"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "empty",
+                  "incomplete",
+                  "error"
+                ]
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "index_generation": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "has_more": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}
