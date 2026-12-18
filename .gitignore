@@ -24,3 +24,13 @@
 # ===== W1 语料数据（数据走 Releases，不入库）=====
 w1_知识图谱数据/
 *.zip
+
+# Python local build and runtime files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Local package build outputs
+/build/
+/dist/

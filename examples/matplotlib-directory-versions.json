@@ -1,0 +1,11 @@
+{
+  "schema": "atlas-directory-version-scope-v1",
+  "root": "w2-data/matplotlib",
+  "versions": ["3.8.0", "3.11.1"],
+  "paths": [
+    "matplotlib/_mathtext_data.py",
+    "matplotlib/backends/backend_nbagg.py",
+    "matplotlib/layout_engine.py"
+  ],
+  "exclude_prefixes": ["matplotlib/backends/web_backend"]
+}
