@@ -10,6 +10,25 @@ from .relations import rebuild
 from .store import GraphStore
 
 
+def _version_scope_config(path):
+    def unique_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate directory-version config key")
+            result[key] = value
+        return result
+
+    with path.open("rb") as stream:
+        raw = stream.read(65537)
+    if len(raw) > 65536:
+        raise ValueError("directory-version config must not exceed 64 KiB")
+    try:
+        return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_keys)
+    except RecursionError as error:
+        raise ValueError("directory-version config is too deeply nested") from error
+
+
 def _parser():
     parser = argparse.ArgumentParser(prog="atlas", description="Local filesystem graph index")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -60,6 +79,11 @@ def _parser():
     build = commands.add_parser("build", help="infer version, project and file class relationships")
     build.add_argument("--db", required=True)
     build.add_argument("--project-roots", type=Path, help="JSON object mapping relative roots to names")
+    candidates = commands.add_parser("version-candidates", help="report directory-version candidates without writing graph edges")
+    candidates.add_argument("--db", required=True, help="existing index; no scan or rebuild")
+    candidates.add_argument("--config", type=Path, required=True, help="explicit two-version scope and path allowlist JSON")
+    candidates.add_argument("--max-file-bytes", type=int, default=1048576,
+                            help="source-byte limit per endpoint (1-16777216; default 1 MiB)")
     export = commands.add_parser("export", help="export the full visible graph as JSON")
     export.add_argument("--db", required=True)
     export.add_argument("--current-only", action="store_true", help="hide semantic groups without live members")
@@ -109,6 +133,11 @@ def main(argv=None):
                 for path in roots:
                     scope.parts(path)
             result = rebuild(GraphStore(args.db), roots)
+        elif args.command == "version-candidates":
+            from .directory_versions import collect_directory_candidates
+            result = collect_directory_candidates(GraphStore(args.db),
+                                                   _version_scope_config(args.config),
+                                                   max_file_bytes=args.max_file_bytes)
         elif args.command == "export":
             result = GraphStore(args.db).export(current_only=args.current_only)
         else:
@@ -118,5 +147,7 @@ def main(argv=None):
         print(f"atlas: {error}", file=sys.stderr)
         return 1
     # A text preview can contain characters absent from a Windows pipe's codec.
-    print(json.dumps(result, ensure_ascii=args.command in ("read", "search", "expand"), indent=2))
-    return 1 if args.command == "read" and "error" in result else 0
+    print(json.dumps(result, ensure_ascii=args.command in ("read", "search", "expand", "version-candidates"), indent=2))
+    failed = ((args.command == "read" and "error" in result)
+              or (args.command == "version-candidates" and result["status"] == "incomplete"))
+    return 1 if failed else 0

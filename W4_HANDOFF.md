@@ -33,6 +33,8 @@ python -X utf8 -m atlas serve --db "../atlas-run/atlas.sqlite"
 | `project` | 传 `file_id` 查归属，或传 `project_id` 查成员；两者都省略时列出项目。 |
 | `why` | 传不同的 `source_id` 和 `target_id`，返回一条已核验的关系链。读 `via.steps` 中原边的 `src,rel,dst`、行走 `direction` 和证据。 |
 
+从文件名或路径关键词开始，MCP 客户端先调用 `locate(query=...)`，再把命中的文件 ID 传给 `expand(seeds=[...])`。`locate` 做文件名/路径词法匹配，不搜索正文或执行语义理解。`expand` 将显式种子和经核验的关系结果放在同一列表中排序，种子计 100 分，其他文件按关系链强度排序。原查询文本只传给了 `locate`。需要在一次操作中用词法分和图关系分混合排序时，可在本机调用 Python 的 `GraphStore.search_graph(query, ...)` 或 CLI 的 `atlas search`。W5 使用七工具服务时，应分别记录 `locate` 和 `expand` 两次调用及其成本。
+
 客户端优先读 `structuredContent.hits` 与 `structuredContent.meta`；`content[0].text` 是同一结果的 JSON。文件 ID 标识内容，一份内容可能有多个相对路径。项目或作品的命中以 `id,type,name` 标识，`path/file_id` 可为 `null`。服务只读部署者指定索引所授权的文件，客户端不能传入新的根目录。各工具的参数和限制可从 `tools/list` 取得。[完整接口说明](README_W4.md)
 
 先看 `isError`，再解释命中。已知工具的非法参数、越界读取等会返回 `isError=true` 和 `error.code`；未知工具触发 JSON-RPC `-32602`。`status=empty` 表示限定查询已完成且无命中。`incomplete` 时保留已验证命中，读 `stop_reasons`：`has_more=true` 表示确有有效结果或正文被省略，`null` 表示剩余情况未确定。空列表若带 `incomplete`，不能直接作为无答案题的正确拒答。
@@ -97,3 +99,8 @@ python -X utf8 scripts/benchmark_mcp.py --db .local/w4-demo/atlas.sqlite --cases
 - **GitHub 仓库**：仓库或组织给成员分配的角色决定代码仓库可读、可推送和可管理的范围，受保护分支另有合并要求。
 - **GitHub 连接器**：连接器使用其授权身份、获准仓库范围及操作权限。单独确认它能否读目标仓库或执行所需操作。
 - **本地 MCP 服务**：由部署者在本机选定索引，索引绑定授权目录和排除规则。GitHub 入组或连接器授权不会改变本地文件范围。
+
+
+## T14/T15 目录版本补充
+
+目录版本候选通过 [只读候选工具](README_DIRECTORY_VERSIONS.md) 提取；事先核实来源的样例可通过 [隔离图验收脚本](README_DIRECTORY_PILOT.md) 复验版本方向和 MCP 接口。该补充需要 [PR #8](https://github.com/KG-Group-01/filesystem-index-for-agents/pull/8) 的 `codex/w4-directory-candidates` 分支，并记录其精确提交；前文 PR #7 分支提供核心七工具服务。试点只修改新副本，原库的版本边数量保持不变。W5 接收时应明确使用哪个图快照，并冻结对应任务真值。
